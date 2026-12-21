@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f7f4ee" id="theme-color-meta" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <title>Biblioteca</title>
 
   <!-- Fontes editoriais com fallbacks nativos para uso 100% offline -->
@@ -171,6 +174,9 @@
     }
 
     .btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
       filter: brightness(1.08);
     }
 
@@ -205,6 +211,45 @@
 
     .shelves-nav::-webkit-scrollbar {
       display: none;
+    }
+
+    .shelf-dropdown-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .shelf-dropdown-menu {
+      position: fixed;
+      min-width: 190px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-modal);
+      padding: 6px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shelf-dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .shelf-dropdown-item:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .shelf-dropdown-item.active {
+      background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .shelf-tab {
@@ -598,14 +643,272 @@
     }
 
     .book-sub {
-      margin-top: 3px;
-      font-size: 0.72rem;
-      color: var(--accent);
+      margin-top: 6px;
+      font-size: 0.84rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-select-inline {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      outline: none;
+      line-height: 1.2;
+      transition: filter 0.15s ease;
+    }
+
+    .status-select-inline:hover {
+      filter: brightness(0.95);
+    }
+
+    .status-lido {
+      background-color: #1f7a3e;
+      color: #ffffff;
+      border-color: #186231;
+    }
+
+    .status-quero-ler {
+      background-color: #c0392b;
+      color: #ffffff;
+      border-color: #9e2d21;
+    }
+
+    .status-lendo {
+      background-color: #d4a017;
+      color: #1c1910;
+      border-color: #b5870d;
+    }
+
+    .status-abandonado {
+      background-color: #141413;
+      color: #f4f1ea;
+      border-color: #3a3834;
+    }
+
+    [data-theme="dark"] .status-abandonado {
+      background-color: #050505;
+      color: #ece8e0;
+      border-color: #55524b;
+    }
+
+    .reread-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .paginometro-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .paginometro-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .paginometro-val {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .paginometro-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-select {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .toolbar-select:focus {
+      border-color: var(--accent);
+    }
+
+    .books-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .books-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .books-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .books-grid.cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (max-width: 639px) {
+      .books-grid.cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px 8px;
+      }
+      .books-grid.cols-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 8px;
+      }
+    }
+
+    .section-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .author-group-card,
+    .review-note-card,
+    .retro-year-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .author-group-head,
+    .retro-year-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .author-group-title,
+    .retro-year-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .author-books-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .author-book-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .author-book-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .review-note-text {
+      font-family: var(--font-serif);
+      font-size: var(--quote-size);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin: 10px 0 0;
+      color: var(--text);
+    }
+
+    .retro-bar-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .retro-bar-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+    }
+
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .alpha-btn {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .alpha-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .alpha-btn.active {
+      border-color: var(--accent);
+      background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
     }
 
     .book-genre-mini {
@@ -614,6 +917,79 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* Seletor pesquisável dentro de cada filtro do catálogo */
+    .filter-combo {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-combo-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: left;
+    }
+
+    .filter-combo-btn:hover,
+    .filter-combo-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+    }
+
+    .filter-combo-popover {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-modal);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-combo-popover.open {
+      display: flex;
+    }
+
+    .filter-combo-list {
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .filter-combo-option {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+      color: var(--text);
+    }
+
+    .filter-combo-option:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .filter-combo-option.active {
+      background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      font-weight: 600;
     }
 
     /* Estado vazio */
@@ -1473,6 +1849,8 @@
 
     <!-- Conteúdo Principal -->
     <main class="container main-content">
+      <div class="paginometro-bar" id="paginometro-bar"></div>
+
       <div class="toolbar" id="toolbar">
         <div class="search-box">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1486,6 +1864,22 @@
             placeholder="Buscar título, autor ou citação..."
           />
         </div>
+        <div class="toolbar-controls">
+          <select id="sort-select" class="toolbar-select" aria-label="Ordenar livros">
+            <option value="added">Ordem que adicionei</option>
+            <option value="title-asc">Alfabética (A–Z)</option>
+            <option value="title-desc">Alfabética (Z–A)</option>
+            <option value="year-desc">Ano de publicação (mais recente)</option>
+            <option value="year-asc">Ano de publicação (mais antigo)</option>
+          </select>
+          <select id="grid-cols-select" class="toolbar-select" aria-label="Livros por linha">
+            <option value="auto">Automático</option>
+            <option value="2">2 por linha</option>
+            <option value="3">3 por linha</option>
+            <option value="4">4 por linha</option>
+            <option value="5">5 por linha</option>
+          </select>
+        </div>
       </div>
 
       <section class="books-grid" id="books-grid"></section>
@@ -1496,19 +1890,25 @@
         <button type="button" class="btn btn-primary" id="empty-add-book-btn">Adicionar livro</button>
       </section>
 
+      <!-- Aba Autores -->
+      <section class="section-panel hidden" id="authors-section"></section>
+
+      <!-- Aba Resenhas -->
+      <section class="section-panel hidden" id="reviews-section"></section>
+
+      <!-- Aba Retrospecto -->
+      <section class="section-panel hidden" id="retro-section"></section>
+
       <!-- Aba Revisão (SRS Longo Prazo) -->
       <section class="review-wrap hidden" id="review-section">
         <div class="review-top-bar">
-          <div class="review-subtabs" id="review-subtabs" role="tablist" aria-label="Filtros da revisão">
-            <button type="button" class="review-subtab active" data-review-filter="due">Para revisar</button>
-            <button type="button" class="review-subtab" data-review-filter="wrong">Erradas</button>
-            <button type="button" class="review-subtab" data-review-filter="right">Acertadas</button>
-            <button type="button" class="review-subtab" data-review-filter="all">Todas</button>
+          <div class="review-subtabs" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="open-review-catalog-btn" aria-haspopup="dialog" aria-controls="review-catalog-modal">Ver catálogo</button>
+            <button type="button" class="btn btn-sm" id="shuffle-flashcards-btn">Misturar</button>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" id="toggle-review-summary-btn">Ocultar resumo</button>
             <button type="button" class="btn btn-sm" id="open-review-config-btn" aria-haspopup="dialog" aria-controls="review-config-modal">Intervalos</button>
-            <button type="button" class="btn btn-sm" id="toggle-review-catalog-btn">Ocultar catálogo</button>
           </div>
         </div>
 
@@ -1519,17 +1919,28 @@
         <div class="flashcard" id="flashcard-box"></div>
 
         <div class="flashcard-actions" id="flashcard-actions">
-          <button type="button" class="btn btn-primary" id="reveal-btn">Revelar obra e página</button>
+          <button type="button" class="btn btn-primary" id="reveal-btn">Revelar</button>
           <div class="grade-actions hidden" id="grade-actions">
             <button type="button" class="btn btn-grade-wrong" id="grade-wrong-btn">Errei (7d)</button>
             <button type="button" class="btn btn-grade-right" id="grade-right-btn">Acertei (14d)</button>
           </div>
           <button type="button" class="btn btn-sm" id="skip-flashcard-btn">Pular / Próxima</button>
         </div>
-
-        <div class="review-catalog" id="review-catalog"></div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL: CATÁLOGO DE CITAÇÕES (z-index: 200) -->
+  <div class="modal-backdrop" id="review-catalog-modal" data-close-modal="review-catalog-modal" style="z-index:200;">
+    <div class="modal-panel wide">
+      <div class="modal-header">
+        <h2>Catálogo de citações</h2>
+        <button type="button" class="btn btn-icon" data-close-btn="review-catalog-modal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="review-catalog"></div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: CONFIGURAR INTERVALOS DE REVISÃO (z-index: 200) -->
@@ -1641,8 +2052,13 @@
         </div>
 
         <div class="settings-block">
-          <label class="form-label">Abas principais (ordenar e ocultar)</label>
+          <label class="form-label">Seções principais (ordenar e ocultar)</label>
           <div class="manage-list" id="manage-shelves-list"></div>
+        </div>
+
+        <div class="settings-block">
+          <label class="form-label">Itens dentro de "Leituras" (ordenar e ocultar)</label>
+          <div class="manage-list" id="manage-readings-list"></div>
         </div>
 
         <div class="settings-block">
@@ -1783,6 +2199,17 @@
               <label class="form-label" for="form-pages">Páginas</label>
               <input type="number" id="form-pages" class="form-control" min="0" />
             </div>
+            <div class="form-group">
+              <label class="form-label" for="form-read-year">Ano em que li</label>
+              <input type="number" id="form-read-year" class="form-control" min="1900" max="2999" placeholder="Ex.: 2026" />
+            </div>
+          </div>
+
+          <div class="form-row" style="align-items:end;">
+            <div class="form-group">
+              <label class="form-label" for="form-reread-count">Releituras (0 = não reli)</label>
+              <input type="number" id="form-reread-count" class="form-control" min="0" max="99" value="0" />
+            </div>
             <div class="form-group" style="padding-bottom:8px;">
               <label class="checkbox-label">
                 <input type="checkbox" id="form-favorite" />
@@ -1850,7 +2277,7 @@
           <div class="detail-cover" id="detail-cover"></div>
           <div style="flex:1; min-width:0;">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <select id="detail-status" class="form-control" style="width:auto; padding:5px 9px; font-size:0.82rem;">
+              <select id="detail-status" class="form-control" style="width:auto; padding:5px 9px; font-size:0.86rem; font-weight:600;">
                 <option value="quero-ler">Quero Ler</option>
                 <option value="lendo">Lendo</option>
                 <option value="lido">Lido</option>
@@ -1858,6 +2285,17 @@
               </select>
               <select id="detail-genre" class="form-control" style="width:auto; padding:5px 9px; font-size:0.82rem;"></select>
               <button type="button" class="btn btn-sm" id="detail-fav-btn">☆ Favoritar</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px;">
+              <label style="font-size:0.78rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:6px;">
+                Ano lido:
+                <input type="number" id="detail-read-year" class="form-control" min="1900" max="2999" placeholder="2026" style="width:82px; padding:4px 7px; font-size:0.82rem;" />
+              </label>
+              <label style="font-size:0.78rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:6px;">
+                Releituras:
+                <input type="number" id="detail-reread-count" class="form-control" min="0" max="99" value="0" style="width:66px; padding:4px 7px; font-size:0.82rem;" />
+              </label>
+              <button type="button" class="btn btn-sm" id="save-detail-reading-meta-btn">Salvar dados</button>
             </div>
             <h3 class="detail-title" id="detail-title"></h3>
             <p class="detail-author" id="detail-author"></p>
@@ -1914,9 +2352,15 @@
         { id: 'lendo', label: 'Lendo' },
         { id: 'quero-ler', label: 'Quero Ler' },
         { id: 'lido', label: 'Lidos' },
+        { id: 'relidos', label: 'Relidos' },
         { id: 'abandonado', label: 'Abandonados' },
+        { id: 'autores', label: 'Autores' },
+        { id: 'resenhas', label: 'Resenhas' },
+        { id: 'retrospecto', label: 'Retrospecto' },
         { id: 'revisao', label: 'Revisão' }
       ];
+
+      const GROUPED_SHELF_IDS = ['todos', 'favoritos', 'lendo', 'quero-ler', 'lido', 'relidos', 'abandonado'];
 
       const STATUS_LABELS = {
         'quero-ler': 'Quero Ler',
@@ -2058,6 +2502,8 @@
         quoteSize: 'md',
         navLayout: 'top',
         showGenresBar: true,
+        sortBy: 'added',
+        gridCols: 'auto',
         shelfOrder: SHELVES.map(function (s) { return s.id; }),
         hiddenShelves: [],
         hiddenGenres: [],
@@ -2067,13 +2513,22 @@
       let currentShelf = 'todos';
       let currentGenre = '';
       let searchQuery = '';
+      let authorSearchQuery = '';
+      let authorLetterFilter = '';
       let activeBookId = null;
       let formCoverData = '';
       let catalogCache = [];
       let activeFlashcard = null;
       let flashcardRevealed = false;
       let reviewFilter = 'due';
-      let showReviewCatalog = true;
+      let showReviewCatalog = false;
+      let reviewCatalogGenre = '';
+      let reviewCatalogAuthor = '';
+      let reviewCatalogBookId = '';
+      let reviewCatalogSearch = '';
+      let reviewCatalogGenreSearch = '';
+      let reviewCatalogAuthorSearch = '';
+      let reviewCatalogBookSearch = '';
       let expandedGenreStats = {};
       let confirmCallback = null;
       let linkedBackupHandle = null;
@@ -2192,7 +2647,7 @@
 
       function normalizeBooksData() {
         const now = Date.now();
-        books = (Array.isArray(books) ? books : []).map(function (b) {
+        books = (Array.isArray(books) ? books : []).map(function (b, idx) {
           const quotes = (Array.isArray(b.quotes) ? b.quotes : []).map(function (q) {
             return Object.assign({}, q, {
               id: q.id || uid(),
@@ -2203,6 +2658,9 @@
           });
           return Object.assign({}, b, {
             id: b.id || uid(),
+            addedAt: typeof b.addedAt === 'number' ? b.addedAt : (now - idx),
+            readYear: Number(b.readYear) || 0,
+            rereadCount: Math.max(0, Number(b.rereadCount) || 0),
             quotes: quotes
           });
         });
@@ -2253,7 +2711,13 @@
         prefs.srs = normalizeSrsPrefs(prefs.srs);
         if (!Array.isArray(prefs.shelfOrder) || prefs.shelfOrder.length === 0) {
           prefs.shelfOrder = SHELVES.map(function (s) { return s.id; });
+        } else {
+          SHELVES.forEach(function (s) {
+            if (!prefs.shelfOrder.includes(s.id)) prefs.shelfOrder.push(s.id);
+          });
         }
+        if (!prefs.sortBy) prefs.sortBy = 'added';
+        if (!prefs.gridCols) prefs.gridCols = 'auto';
         if (!Array.isArray(prefs.hiddenShelves)) prefs.hiddenShelves = [];
         if (!Array.isArray(prefs.hiddenGenres)) prefs.hiddenGenres = [];
       }
@@ -2327,7 +2791,10 @@
           meta.setAttribute('content', prefs.theme === 'dark' ? '#141413' : (prefs.paper === 'white' ? '#ffffff' : '#f7f4ee'));
         }
 
-        updateGenresStripVisibility();
+        const genresStrip = $('genres-strip');
+        if (genresStrip) {
+          genresStrip.classList.toggle('hidden', !prefs.showGenresBar || currentShelf === 'revisao');
+        }
 
         if ($('theme-light-btn')) $('theme-light-btn').classList.toggle('active', prefs.theme !== 'dark');
         if ($('theme-dark-btn')) $('theme-dark-btn').classList.toggle('active', prefs.theme === 'dark');
@@ -2447,25 +2914,51 @@
           return !prefs.hiddenShelves.includes(s.id);
         });
 
-        const html = visible.map(function (s) {
+        const groupedItems = visible.filter(function (s) { return GROUPED_SHELF_IDS.includes(s.id); });
+        const standaloneItems = visible.filter(function (s) { return !GROUPED_SHELF_IDS.includes(s.id); });
+        const activeGrouped = groupedItems.find(function (s) { return s.id === currentShelf; });
+        const groupLabel = activeGrouped ? activeGrouped.label : 'Leituras';
+
+        const dropdownBtnHtml = groupedItems.length
+          ? '<div class="shelf-dropdown-wrap">' +
+              '<button type="button" class="shelf-tab ' + (activeGrouped ? 'active' : '') + '" id="shelves-group-btn" aria-haspopup="menu" aria-expanded="false">' +
+                esc(groupLabel) + ' ▾' +
+              '</button>' +
+            '</div>'
+          : '';
+
+        const standaloneHtml = standaloneItems.map(function (s) {
           return '<button type="button" class="shelf-tab ' + (currentShelf === s.id ? 'active' : '') + '" data-shelf="' + s.id + '">' + esc(s.label) + '</button>';
         }).join('');
 
         const topNav = $('top-shelves-nav');
         if (topNav) {
-          topNav.innerHTML = html;
+          topNav.innerHTML = dropdownBtnHtml + standaloneHtml;
+          const groupBtn = $('shelves-group-btn');
+          if (groupBtn) {
+            groupBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              toggleShelvesDropdown(groupBtn, groupedItems);
+            });
+          }
           topNav.querySelectorAll('[data-shelf]').forEach(function (btn) {
-            btn.addEventListener('click', function () { selectShelf(btn.dataset.shelf); });
+            btn.addEventListener('click', function () {
+              closeShelvesDropdown();
+              selectShelf(btn.dataset.shelf);
+            });
           });
         }
 
         const sideNav = $('sidebar-shelves-nav');
         if (sideNav) {
+          const allSideHtml = visible.map(function (s) {
+            return '<button type="button" class="shelf-tab ' + (currentShelf === s.id ? 'active' : '') + '" data-shelf="' + s.id + '">' + esc(s.label) + '</button>';
+          }).join('');
           sideNav.innerHTML =
             '<div class="sidebar-header-mobile">' +
-              '<strong style="font-family:var(--font-serif);font-size:1.2rem;">Estantes</strong>' +
+              '<strong style="font-family:var(--font-serif);font-size:1.2rem;">Leituras</strong>' +
               '<button type="button" class="btn btn-icon" id="close-sidebar-mobile-btn" aria-label="Fechar">✕</button>' +
-            '</div>' + html;
+            '</div>' + allSideHtml;
 
           const closeBtn = $('close-sidebar-mobile-btn');
           if (closeBtn) closeBtn.addEventListener('click', closeMobileSidebar);
@@ -2479,12 +2972,41 @@
         }
       }
 
-      // A barra de filtro por gênero não se aplica à aba Revisão, então fica oculta nela.
-      function updateGenresStripVisibility() {
-        const genresStrip = $('genres-strip');
-        if (genresStrip) {
-          genresStrip.classList.toggle('hidden', !prefs.showGenresBar || currentShelf === 'revisao');
+      function closeShelvesDropdown() {
+        const existing = $('shelves-dropdown-menu');
+        if (existing) existing.remove();
+        const btn = $('shelves-group-btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleShelvesDropdown(anchorBtn, items) {
+        const existing = $('shelves-dropdown-menu');
+        if (existing) {
+          closeShelvesDropdown();
+          return;
         }
+        const menu = document.createElement('div');
+        menu.id = 'shelves-dropdown-menu';
+        menu.className = 'shelf-dropdown-menu';
+        menu.setAttribute('role', 'menu');
+        menu.innerHTML = items.map(function (s) {
+          return '<button type="button" class="shelf-dropdown-item ' + (currentShelf === s.id ? 'active' : '') + '" data-drop-shelf="' + s.id + '" role="menuitem">' + esc(s.label) + '</button>';
+        }).join('');
+        document.body.appendChild(menu);
+
+        const rect = anchorBtn.getBoundingClientRect();
+        const left = Math.min(Math.max(8, rect.left), window.innerWidth - menu.offsetWidth - 8);
+        menu.style.top = (rect.bottom + 4) + 'px';
+        menu.style.left = left + 'px';
+        anchorBtn.setAttribute('aria-expanded', 'true');
+
+        menu.querySelectorAll('[data-drop-shelf]').forEach(function (itemBtn) {
+          itemBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeShelvesDropdown();
+            selectShelf(itemBtn.dataset.dropShelf);
+          });
+        });
       }
 
       function selectShelf(shelfId) {
@@ -2492,14 +3014,32 @@
         renderShelves();
 
         const isReview = shelfId === 'revisao';
-        if ($('toolbar')) $('toolbar').classList.toggle('hidden', isReview);
-        if ($('books-grid')) $('books-grid').classList.toggle('hidden', isReview);
+        const isAuthors = shelfId === 'autores';
+        const isReviews = shelfId === 'resenhas';
+        const isRetro = shelfId === 'retrospecto';
+        const isGrid = !isReview && !isAuthors && !isReviews && !isRetro;
+
+        const genresStrip = $('genres-strip');
+        if (genresStrip) {
+          genresStrip.classList.toggle('hidden', !prefs.showGenresBar || !isGrid);
+        }
+        if ($('paginometro-bar')) $('paginometro-bar').classList.toggle('hidden', !isGrid);
+        if ($('toolbar')) $('toolbar').classList.toggle('hidden', !isGrid);
+        if ($('books-grid')) $('books-grid').classList.toggle('hidden', !isGrid);
         if ($('empty-state')) $('empty-state').classList.add('hidden');
+        if ($('authors-section')) $('authors-section').classList.toggle('hidden', !isAuthors);
+        if ($('reviews-section')) $('reviews-section').classList.toggle('hidden', !isReviews);
+        if ($('retro-section')) $('retro-section').classList.toggle('hidden', !isRetro);
         if ($('review-section')) $('review-section').classList.toggle('hidden', !isReview);
-        updateGenresStripVisibility();
 
         if (isReview) {
           nextFlashcard();
+        } else if (isAuthors) {
+          renderAuthorsSection();
+        } else if (isReviews) {
+          renderReviewsSection();
+        } else if (isRetro) {
+          renderRetroSection();
         } else {
           renderBooks();
         }
@@ -2507,48 +3047,61 @@
 
       function openAppearanceModal() {
         renderManageShelvesList();
+        renderManageReadingsList();
         updateBackupUI();
         updateGDriveUI();
         openModal('appearance-modal');
       }
 
-      function renderManageShelvesList() {
-        const list = $('manage-shelves-list');
+      function moveShelfInOrder(id, dir, subsetIds) {
+        const order = getOrderedShelves().map(function (x) { return x.id; });
+        const idxInSubset = subsetIds.indexOf(id);
+        const targetIdxInSubset = idxInSubset + dir;
+        if (idxInSubset < 0 || targetIdxInSubset < 0 || targetIdxInSubset >= subsetIds.length) return;
+        const targetId = subsetIds[targetIdxInSubset];
+        const a = order.indexOf(id);
+        const b = order.indexOf(targetId);
+        if (a < 0 || b < 0) return;
+        const tmp = order[a];
+        order[a] = order[b];
+        order[b] = tmp;
+        prefs.shelfOrder = order;
+        savePrefs();
+        renderShelves();
+        renderManageShelvesList();
+        renderManageReadingsList();
+      }
+
+      function renderManageSubset(listId, isGrouped) {
+        const list = $(listId);
         if (!list) return;
-        const ordered = getOrderedShelves();
-        list.innerHTML = ordered.map(function (s, idx) {
+        const items = getOrderedShelves().filter(function (s) {
+          return isGrouped ? GROUPED_SHELF_IDS.includes(s.id) : !GROUPED_SHELF_IDS.includes(s.id);
+        });
+        const subsetIds = items.map(function (x) { return x.id; });
+        list.innerHTML = items.map(function (s, idx) {
           const isHidden = prefs.hiddenShelves.includes(s.id);
           return (
             '<div class="manage-row ' + (isHidden ? 'is-hidden' : '') + '">' +
               '<span class="manage-name">' + esc(s.label) + '</span>' +
               '<div class="mini-controls">' +
-                '<button type="button" class="mini-btn" data-s-move="-1" data-s-idx="' + idx + '" ' + (idx === 0 ? 'disabled' : '') + '>↑</button>' +
-                '<button type="button" class="mini-btn" data-s-move="1" data-s-idx="' + idx + '" ' + (idx === ordered.length - 1 ? 'disabled' : '') + '>↓</button>' +
-                '<button type="button" class="mini-btn ' + (isHidden ? 'off' : '') + '" data-s-toggle="' + s.id + '">' + (isHidden ? '○' : '●') + '</button>' +
+                '<button type="button" class="mini-btn" data-m-move="-1" data-m-id="' + esc(s.id) + '" ' + (idx === 0 ? 'disabled' : '') + '>↑</button>' +
+                '<button type="button" class="mini-btn" data-m-move="1" data-m-id="' + esc(s.id) + '" ' + (idx === items.length - 1 ? 'disabled' : '') + '>↓</button>' +
+                '<button type="button" class="mini-btn ' + (isHidden ? 'off' : '') + '" data-m-toggle="' + esc(s.id) + '">' + (isHidden ? '○' : '●') + '</button>' +
               '</div>' +
             '</div>'
           );
         }).join('');
 
-        list.querySelectorAll('[data-s-move]').forEach(function (btn) {
+        list.querySelectorAll('[data-m-move]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            const ids = ordered.map(function (x) { return x.id; });
-            const idx = Number(btn.dataset.sIdx);
-            const target = idx + Number(btn.dataset.sMove);
-            if (target < 0 || target >= ids.length) return;
-            const tmp = ids[idx];
-            ids[idx] = ids[target];
-            ids[target] = tmp;
-            prefs.shelfOrder = ids;
-            savePrefs();
-            renderShelves();
-            renderManageShelvesList();
+            moveShelfInOrder(btn.dataset.mId, Number(btn.dataset.mMove), subsetIds);
           });
         });
 
-        list.querySelectorAll('[data-s-toggle]').forEach(function (btn) {
+        list.querySelectorAll('[data-m-toggle]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            const id = btn.dataset.sToggle;
+            const id = btn.dataset.mToggle;
             if (prefs.hiddenShelves.includes(id)) {
               prefs.hiddenShelves = prefs.hiddenShelves.filter(function (x) { return x !== id; });
             } else {
@@ -2557,7 +3110,321 @@
             savePrefs();
             renderShelves();
             renderManageShelvesList();
+            renderManageReadingsList();
           });
+        });
+      }
+
+      function renderManageShelvesList() {
+        renderManageSubset('manage-shelves-list', false);
+      }
+
+      function renderManageReadingsList() {
+        renderManageSubset('manage-readings-list', true);
+      }
+
+      function applyGridCols() {
+        const grid = $('books-grid');
+        if (!grid) return;
+        grid.classList.remove('cols-2', 'cols-3', 'cols-4', 'cols-5');
+        const c = String(prefs.gridCols || 'auto');
+        if (['2', '3', '4', '5'].includes(c)) grid.classList.add('cols-' + c);
+        if ($('grid-cols-select')) $('grid-cols-select').value = c;
+      }
+
+      function renderPaginometro() {
+        const bar = $('paginometro-bar');
+        if (!bar) return;
+        const readBooks = books.filter(function (b) { return b.status === 'lido'; });
+        const readingBooks = books.filter(function (b) { return b.status === 'lendo'; });
+        const totalReadPages = readBooks.reduce(function (sum, b) {
+          const mult = 1 + (Math.max(0, Number(b.rereadCount) || 0));
+          return sum + (Number(b.pages) || 0) * mult;
+        }, 0);
+        const totalRereads = books.reduce(function (sum, b) { return sum + (Math.max(0, Number(b.rereadCount) || 0)); }, 0);
+        bar.innerHTML =
+          '<div class="paginometro-card"><div class="paginometro-val">' + totalReadPages.toLocaleString('pt-BR') + '</div><div class="paginometro-label">Páginas lidas (c/ releituras)</div></div>' +
+          '<div class="paginometro-card"><div class="paginometro-val">' + readBooks.length + '</div><div class="paginometro-label">Livros lidos</div></div>' +
+          '<div class="paginometro-card"><div class="paginometro-val">' + readingBooks.length + '</div><div class="paginometro-label">Lendo agora</div></div>' +
+          '<div class="paginometro-card"><div class="paginometro-val">' + totalRereads + '</div><div class="paginometro-label">Releituras</div></div>';
+      }
+
+      function formatRereadLabel(n) {
+        const num = Number(n) || 0;
+        if (num <= 0) return '';
+        return num + 'ª releitura';
+      }
+
+      function renderBooks() {
+        const grid = $('books-grid');
+        const empty = $('empty-state');
+        if (!grid || !empty) return;
+        applyGridCols();
+        renderPaginometro();
+        if ($('sort-select')) $('sort-select').value = prefs.sortBy || 'added';
+
+        const list = books.filter(function (b) {
+          if (currentShelf === 'favoritos' && !b.favorite) return false;
+          if (currentShelf === 'relidos' && !(Number(b.rereadCount) > 0)) return false;
+          if (['lendo', 'quero-ler', 'lido', 'abandonado'].includes(currentShelf) && b.status !== currentShelf) return false;
+          if (currentGenre && b.genre !== currentGenre) return false;
+          if (searchQuery) {
+            const hay = (b.title + ' ' + b.author + ' ' + (b.quotes || []).map(function (q) { return q.text; }).join(' ')).toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        });
+
+        const sortBy = prefs.sortBy || 'added';
+        list.sort(function (a, b) {
+          if (sortBy === 'title-asc') return String(a.title || '').localeCompare(String(b.title || ''), 'pt-BR');
+          if (sortBy === 'title-desc') return String(b.title || '').localeCompare(String(a.title || ''), 'pt-BR');
+          if (sortBy === 'year-desc') return (Number(b.year) || 0) - (Number(a.year) || 0);
+          if (sortBy === 'year-asc') return (Number(a.year) || 9999) - (Number(b.year) || 9999);
+          return (Number(b.addedAt) || 0) - (Number(a.addedAt) || 0);
+        });
+
+        if (list.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        grid.innerHTML = list.map(function (b) {
+          const qCount = (b.quotes || []).length;
+          const statusCls = 'status-' + (b.status || 'quero-ler');
+          const rereadTxt = formatRereadLabel(b.rereadCount);
+          return (
+            '<article class="book-card" data-open-book="' + esc(b.id) + '">' +
+              '<div class="book-cover-frame">' +
+                coverHTML(b) +
+                '<button type="button" class="fav-badge-btn ' + (b.favorite ? 'is-fav' : '') + '" data-fav-book="' + esc(b.id) + '" title="Favorito">' + (b.favorite ? '★' : '☆') + '</button>' +
+              '</div>' +
+              '<div class="book-meta">' +
+                '<div class="book-title">' + esc(b.title) + '</div>' +
+                '<div class="book-author">' + esc(b.author) + (b.year ? ' · ' + esc(b.year) : '') + '</div>' +
+                '<div class="book-sub">' +
+                  '<select class="status-select-inline ' + statusCls + '" data-inline-status="' + esc(b.id) + '" aria-label="Status de ' + esc(b.title) + '">' +
+                    '<option value="lido"' + (b.status === 'lido' ? ' selected' : '') + '>Lido</option>' +
+                    '<option value="quero-ler"' + (b.status === 'quero-ler' ? ' selected' : '') + '>Quero Ler</option>' +
+                    '<option value="lendo"' + (b.status === 'lendo' ? ' selected' : '') + '>Lendo</option>' +
+                    '<option value="abandonado"' + (b.status === 'abandonado' ? ' selected' : '') + '>Abandonado</option>' +
+                  '</select>' +
+                  '<span class="book-genre-mini">' + esc(b.genre || '') + (qCount ? ' · ' + qCount + ' cit.' : '') + '</span>' +
+                '</div>' +
+                (rereadTxt ? '<div><span class="reread-badge">' + esc(rereadTxt) + '</span></div>' : '') +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('[data-inline-status]').forEach(function (sel) {
+          sel.addEventListener('click', function (e) { e.stopPropagation(); });
+          sel.addEventListener('change', function (e) {
+            e.stopPropagation();
+            const bk = books.find(function (x) { return x.id === sel.dataset.inlineStatus; });
+            if (!bk) return;
+            bk.status = sel.value;
+            if (bk.status === 'lido' && !bk.readYear) bk.readYear = new Date().getFullYear();
+            saveBooks();
+            renderBooks();
+            toast('Status: ' + (STATUS_LABELS[bk.status] || bk.status) + '.');
+          });
+        });
+
+        grid.querySelectorAll('[data-fav-book]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleFavorite(btn.dataset.favBook);
+          });
+        });
+        grid.querySelectorAll('[data-open-book]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            openDetailModal(card.dataset.openBook);
+          });
+        });
+      }
+
+      function renderAuthorsSection() {
+        const el = $('authors-section');
+        if (!el) return;
+        const map = {};
+        books.forEach(function (b) {
+          const author = String(b.author || 'Autor desconhecido').trim() || 'Autor desconhecido';
+          if (!map[author]) map[author] = { author: author, books: [], readCount: 0 };
+          map[author].books.push(b);
+          if (b.status === 'lido') map[author].readCount += 1;
+        });
+
+        const allAuthors = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+          return a.author.localeCompare(b.author, 'pt-BR');
+        });
+
+        const lettersSet = {};
+        allAuthors.forEach(function (g) {
+          const ch = g.author.charAt(0).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+          if (ch) lettersSet[ch] = true;
+        });
+        const letters = Object.keys(lettersSet).sort();
+
+        const q = authorSearchQuery.trim().toLowerCase();
+        const filtered = allAuthors.filter(function (g) {
+          if (authorLetterFilter) {
+            const ch = g.author.charAt(0).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+            if (ch !== authorLetterFilter) return false;
+          }
+          if (q) {
+            const hay = (g.author + ' ' + g.books.map(function (b) { return b.title; }).join(' ')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const controlsHTML =
+          '<h2 class="section-heading">Autores (' + filtered.length + ')</h2>' +
+          '<div class="search-box" style="max-width:100%; margin-bottom:4px;">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+              '<circle cx="11" cy="11" r="8"></circle>' +
+              '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+            '</svg>' +
+            '<input type="search" id="author-search-input" class="search-input" placeholder="Buscar autor ou livro..." value="' + esc(authorSearchQuery) + '" />' +
+          '</div>' +
+          '<div class="alpha-bar" aria-label="Filtrar por letra">' +
+            '<button type="button" class="alpha-btn ' + (!authorLetterFilter ? 'active' : '') + '" data-alpha="">Todas</button>' +
+            letters.map(function (lt) {
+              return '<button type="button" class="alpha-btn ' + (authorLetterFilter === lt ? 'active' : '') + '" data-alpha="' + esc(lt) + '">' + esc(lt) + '</button>';
+            }).join('') +
+          '</div>';
+
+        const listHTML = filtered.length
+          ? filtered.map(function (g) {
+              return (
+                '<div class="author-group-card">' +
+                  '<div class="author-group-head">' +
+                    '<h3 class="author-group-title">' + esc(g.author) + '</h3>' +
+                    '<span style="font-size:0.82rem; color:var(--text-muted);">' + g.readCount + ' lido(s) · ' + g.books.length + ' no total</span>' +
+                  '</div>' +
+                  '<div class="author-books-list">' +
+                    g.books.map(function (b) {
+                      return (
+                        '<button type="button" class="author-book-chip" data-open-author-book="' + esc(b.id) + '">' +
+                          '<div style="min-width:0; flex:1;">' +
+                            '<div style="font-family:var(--font-serif); font-weight:600;">' + esc(b.title) + '</div>' +
+                            '<div style="font-size:0.78rem; color:var(--text-muted);">' + esc(STATUS_LABELS[b.status] || b.status) + (b.readYear ? ' · Lido em ' + b.readYear : '') + '</div>' +
+                          '</div>' +
+                        '</button>'
+                      );
+                    }).join('') +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('')
+          : '<div class="empty-state"><h3>Nenhum autor encontrado</h3><p>Tente limpar a busca ou escolher outra letra.</p></div>';
+
+        el.innerHTML = controlsHTML + listHTML;
+
+        const aInput = $('author-search-input');
+        if (aInput) {
+          aInput.addEventListener('input', function () {
+            const pos = aInput.selectionStart;
+            authorSearchQuery = aInput.value;
+            renderAuthorsSection();
+            const refreshed = $('author-search-input');
+            if (refreshed) {
+              refreshed.focus();
+              try { refreshed.setSelectionRange(pos, pos); } catch (e) {}
+            }
+          });
+        }
+        el.querySelectorAll('[data-alpha]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            authorLetterFilter = btn.dataset.alpha || '';
+            renderAuthorsSection();
+          });
+        });
+        el.querySelectorAll('[data-open-author-book]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openDetailModal(btn.dataset.openAuthorBook); });
+        });
+      }
+
+      function renderReviewsSection() {
+        const el = $('reviews-section');
+        if (!el) return;
+        const withReview = books.filter(function (b) { return String(b.review || '').trim().length > 0; });
+        if (!withReview.length) {
+          el.innerHTML = '<div class="empty-state"><h3>Nenhuma resenha escrita ainda</h3><p>Abra um livro e adicione suas impressões pessoais.</p></div>';
+          return;
+        }
+        el.innerHTML = '<h2 class="section-heading">Minhas Resenhas (' + withReview.length + ')</h2>' +
+          withReview.map(function (b) {
+            return (
+              '<article class="review-note-card">' +
+                '<div class="author-group-head" style="margin-bottom:8px;">' +
+                  '<div>' +
+                    '<h3 class="author-group-title">' + esc(b.title) + '</h3>' +
+                    '<div style="font-size:0.82rem; color:var(--text-muted);">' + esc(b.author) + (b.readYear ? ' · Lido em ' + b.readYear : '') + '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-sm" data-open-review-book="' + esc(b.id) + '">Abrir livro</button>' +
+                '</div>' +
+                '<p class="review-note-text">' + esc(b.review) + '</p>' +
+              '</article>'
+            );
+          }).join('');
+        el.querySelectorAll('[data-open-review-book]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openDetailModal(btn.dataset.openReviewBook); });
+        });
+      }
+
+      function renderRetroSection() {
+        const el = $('retro-section');
+        if (!el) return;
+        const map = {};
+        books.filter(function (b) { return b.status === 'lido' || Number(b.readYear) > 0; }).forEach(function (b) {
+          const y = Number(b.readYear) > 0 ? String(b.readYear) : 'Sem ano definido';
+          if (!map[y]) map[y] = { year: y, books: [], pages: 0 };
+          map[y].books.push(b);
+          const mult = 1 + (Math.max(0, Number(b.rereadCount) || 0));
+          map[y].pages += (Number(b.pages) || 0) * mult;
+        });
+        const years = Object.keys(map).sort(function (a, b) {
+          if (a === 'Sem ano definido') return 1;
+          if (b === 'Sem ano definido') return -1;
+          return Number(b) - Number(a);
+        });
+        if (!years.length) {
+          el.innerHTML = '<div class="empty-state"><h3>Sem dados para retrospecto</h3><p>Defina o "Ano em que li" nos seus livros lidos para acompanhar sua evolução.</p></div>';
+          return;
+        }
+        const maxPages = Math.max.apply(null, years.map(function (y) { return map[y].pages || 1; }));
+        el.innerHTML = '<h2 class="section-heading">Retrospecto de Leitura</h2>' +
+          years.map(function (y) {
+            const g = map[y];
+            const pct = Math.min(100, Math.round((g.pages / maxPages) * 100));
+            return (
+              '<div class="retro-year-card">' +
+                '<div class="retro-year-head">' +
+                  '<h3 class="retro-year-title">' + esc(g.year) + '</h3>' +
+                  '<span style="font-size:0.86rem; font-weight:600; color:var(--accent);">' + g.books.length + ' livro(s) · ' + g.pages.toLocaleString('pt-BR') + ' páginas</span>' +
+                '</div>' +
+                '<div class="retro-bar-track"><div class="retro-bar-fill" style="width:' + pct + '%;"></div></div>' +
+                '<div class="author-books-list" style="margin-top:12px;">' +
+                  g.books.map(function (b) {
+                    const rr = formatRereadLabel(b.rereadCount);
+                    return (
+                      '<button type="button" class="author-book-chip" data-open-retro-book="' + esc(b.id) + '">' +
+                        '<div style="min-width:0; flex:1;">' +
+                          '<div style="font-family:var(--font-serif); font-weight:600;">' + esc(b.title) + '</div>' +
+                          '<div style="font-size:0.78rem; color:var(--text-muted);">' + esc(b.author) + (b.pages ? ' · ' + b.pages + ' pág.' : '') + (rr ? ' · ' + rr : '') + '</div>' +
+                        '</div>' +
+                      '</button>'
+                    );
+                  }).join('') +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        el.querySelectorAll('[data-open-retro-book]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openDetailModal(btn.dataset.openRetroBook); });
         });
       }
 
@@ -3044,8 +3911,6 @@
         const el = $('form-cover-preview');
         if (!el) return;
         el.innerHTML = url ? '<img src="' + esc(url) + '" alt="Prévia" />' : 'Sem capa';
-        const img = el.querySelector('img');
-        if (img) img.addEventListener('error', function () { el.textContent = 'Capa indisponível'; });
       }
 
       function clearCover() {
@@ -3074,6 +3939,8 @@
         if ($('form-author')) $('form-author').value = book ? book.author : '';
         if ($('form-status')) $('form-status').value = book ? book.status : 'quero-ler';
         if ($('form-pages')) $('form-pages').value = book && book.pages ? book.pages : '';
+        if ($('form-read-year')) $('form-read-year').value = book && book.readYear ? book.readYear : '';
+        if ($('form-reread-count')) $('form-reread-count').value = book && book.rereadCount ? book.rereadCount : 0;
         if ($('form-isbn')) $('form-isbn').value = book && book.isbn ? formatIsbn(book.isbn) : '';
         if ($('form-publisher')) $('form-publisher').value = book ? (book.publisher || '') : '';
         if ($('form-year')) $('form-year').value = book && book.year ? book.year : '';
@@ -3098,6 +3965,8 @@
           status: $('form-status').value,
           genre: $('form-genre').value,
           pages: Number($('form-pages').value) || 0,
+          readYear: Number($('form-read-year').value) || 0,
+          rereadCount: Math.max(0, Number($('form-reread-count').value) || 0),
           isbn: cleanIsbn($('form-isbn').value),
           publisher: $('form-publisher').value.trim(),
           year: Number($('form-year').value) || 0,
@@ -3105,13 +3974,14 @@
           review: $('form-review').value.trim(),
           cover: formCoverData
         };
+        if (data.status === 'lido' && !data.readYear) data.readYear = new Date().getFullYear();
         if (id) {
           const idx = books.findIndex(function (x) { return x.id === id; });
           if (idx >= 0) books[idx] = Object.assign({}, books[idx], data);
           if (activeBookId === id) openDetailModal(id);
           toast('Livro atualizado.');
         } else {
-          books.unshift(Object.assign({ id: uid(), quotes: [] }, data));
+          books.unshift(Object.assign({ id: uid(), addedAt: Date.now(), quotes: [] }, data));
           toast('Livro adicionado.');
         }
         saveBooks();
@@ -3448,6 +4318,8 @@
           ].filter(Boolean).join(' · ');
         }
         if ($('detail-fav-btn')) $('detail-fav-btn').textContent = b.favorite ? '★ Favorito' : '☆ Favoritar';
+        if ($('detail-read-year')) $('detail-read-year').value = b.readYear ? b.readYear : '';
+        if ($('detail-reread-count')) $('detail-reread-count').value = b.rereadCount ? b.rereadCount : 0;
         if ($('detail-review-text')) $('detail-review-text').value = b.review || '';
         resetQuoteForm();
         renderDetailQuotes(b);
@@ -3603,6 +4475,7 @@
       function renderReviewStats() {
         const strip = $('review-stats-strip');
         const btn = $('toggle-review-summary-btn');
+        const genrePanel = $('genre-stats-panel');
         const collapsed = Boolean(prefs.srs && prefs.srs.summaryCollapsed);
         if (btn) btn.textContent = collapsed ? 'Mostrar resumo' : 'Ocultar resumo';
         if (strip) {
@@ -3618,7 +4491,11 @@
             '<div class="review-stat-card"><div class="review-stat-num" style="color:#2f6f4e;">' + right + '</div><div class="review-stat-label">Acertadas</div></div>' +
             '<div class="review-stat-card"><div class="review-stat-num">' + all.length + '</div><div class="review-stat-label">Total</div></div>';
         }
-        renderGenreStatsTable($('genre-stats-panel'));
+        if (collapsed && genrePanel) {
+          genrePanel.classList.add('hidden');
+        } else {
+          renderGenreStatsTable(genrePanel);
+        }
       }
 
       function renderGenreStatsTable(panel) {
@@ -3711,31 +4588,215 @@
 
       function renderReviewCatalog() {
         const el = $('review-catalog');
-        const btn = $('toggle-review-catalog-btn');
-        if (btn) btn.textContent = showReviewCatalog ? 'Ocultar catálogo' : 'Mostrar catálogo';
         if (!el) return;
-        el.classList.toggle('hidden', !showReviewCatalog);
-        if (!showReviewCatalog) return;
-        const pool = getReviewPoolByFilter(reviewFilter);
+        const pool = getAllQuotes();
+
+        const genresInPool = [];
+        const authorsInPool = [];
+        const booksInPoolMap = {};
+
+        pool.forEach(function (item) {
+          const g = (item.book && item.book.genre) ? item.book.genre : 'Sem gênero';
+          const a = (item.book && item.book.author) ? String(item.book.author).trim() : 'Autor desconhecido';
+          if (!genresInPool.includes(g)) genresInPool.push(g);
+          if (!authorsInPool.includes(a)) authorsInPool.push(a);
+          if (item.book && item.book.id && !booksInPoolMap[item.book.id]) {
+            booksInPoolMap[item.book.id] = item.book.title || 'Sem título';
+          }
+        });
+
+        genresInPool.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+        authorsInPool.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+        const booksInPool = Object.keys(booksInPoolMap).map(function (id) {
+          return { id: id, title: booksInPoolMap[id] };
+        }).sort(function (a, b) { return a.title.localeCompare(b.title, 'pt-BR'); });
+
+        if (reviewCatalogGenre && !genresInPool.includes(reviewCatalogGenre)) reviewCatalogGenre = '';
+        if (reviewCatalogAuthor && !authorsInPool.includes(reviewCatalogAuthor)) reviewCatalogAuthor = '';
+        if (reviewCatalogBookId && !booksInPoolMap[reviewCatalogBookId]) reviewCatalogBookId = '';
+
+        const q = String(reviewCatalogSearch || '').trim().toLowerCase();
+        const filteredPool = pool.filter(function (item) {
+          const g = (item.book && item.book.genre) ? item.book.genre : 'Sem gênero';
+          const a = (item.book && item.book.author) ? String(item.book.author).trim() : 'Autor desconhecido';
+          const bId = item.book ? item.book.id : '';
+          if (reviewCatalogGenre && g !== reviewCatalogGenre) return false;
+          if (reviewCatalogAuthor && a !== reviewCatalogAuthor) return false;
+          if (reviewCatalogBookId && bId !== reviewCatalogBookId) return false;
+          if (q) {
+            const hay = (
+              (item.quote && item.quote.text ? item.quote.text : '') + ' ' +
+              (item.book && item.book.title ? item.book.title : '') + ' ' +
+              a + ' ' + g
+            ).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const hasFilters = Boolean(reviewCatalogGenre || reviewCatalogAuthor || reviewCatalogBookId || q);
+        const selectedBookTitle = reviewCatalogBookId ? (booksInPoolMap[reviewCatalogBookId] || 'Todos os livros') : 'Todos os livros';
+
+        function buildComboHTML(cfg) {
+          return (
+            '<div class="filter-combo" data-combo="' + esc(cfg.key) + '">' +
+              '<button type="button" class="filter-combo-btn" id="combo-btn-' + esc(cfg.key) + '" aria-expanded="false">' +
+                '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(cfg.label) + '</span>' +
+                '<span>▾</span>' +
+              '</button>' +
+              '<div class="filter-combo-popover" id="combo-pop-' + esc(cfg.key) + '">' +
+                '<input type="search" class="form-control" id="combo-search-' + esc(cfg.key) + '" style="padding:6px 9px;font-size:0.82rem;" placeholder="' + esc(cfg.placeholder) + '" autocomplete="off" />' +
+                '<div class="filter-combo-list" id="combo-list-' + esc(cfg.key) + '"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
         el.innerHTML =
-          '<div class="review-catalog-head"><h3 class="review-catalog-title">Catálogo (' + pool.length + ')</h3></div>' +
-          pool.map(function (item) {
-            const cls = item.stats.lastResult === 'wrong' ? 'is-wrong' : (item.stats.lastResult === 'right' ? 'is-right' : '');
-            return (
-              '<div class="review-quote-item ' + cls + '">' +
-                '<p class="review-quote-text">“' + esc(item.quote.text) + '”</p>' +
-                '<div class="review-quote-meta">' +
-                  '<span>' + esc(item.book.title) + ' · Próx.: ' + esc(formatNextReview(item.stats.nextReviewAt)) + '</span>' +
-                  '<button type="button" class="link-btn" data-rev-now-b="' + esc(item.book.id) + '" data-rev-now-q="' + esc(item.quote.id) + '">Revisar agora</button>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join('');
+          '<div class="review-catalog-head">' +
+            '<h3 class="review-catalog-title">Citações (' + filteredPool.length + ')</h3>' +
+            (hasFilters ? '<button type="button" class="link-btn" id="clear-cat-filters-btn">Limpar filtros</button>' : '') +
+          '</div>' +
+          '<div class="search-box" style="max-width:100%; margin-bottom:12px;">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+              '<circle cx="11" cy="11" r="8"></circle>' +
+              '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+            '</svg>' +
+            '<input type="search" id="review-catalog-search" class="search-input" placeholder="Buscar por trecho, autor, gênero ou livro..." value="' + esc(reviewCatalogSearch) + '" />' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:14px;">' +
+            buildComboHTML({ key: 'genre', label: reviewCatalogGenre || 'Todos os gêneros', placeholder: 'Pesquisar gênero...' }) +
+            buildComboHTML({ key: 'author', label: reviewCatalogAuthor || 'Todos os autores', placeholder: 'Pesquisar autor...' }) +
+            buildComboHTML({ key: 'book', label: selectedBookTitle, placeholder: 'Pesquisar livro...' }) +
+          '</div>' +
+          '<div id="review-catalog-items">' +
+            (filteredPool.length
+              ? filteredPool.map(function (item) {
+                  const cls = item.stats.lastResult === 'wrong' ? 'is-wrong' : (item.stats.lastResult === 'right' ? 'is-right' : '');
+                  const authorLabel = (item.book && item.book.author) ? ' · ' + esc(item.book.author) : '';
+                  const genreLabel = (item.book && item.book.genre) ? ' · ' + esc(item.book.genre) : '';
+                  return (
+                    '<div class="review-quote-item ' + cls + '">' +
+                      '<p class="review-quote-text">“' + esc(item.quote.text) + '”</p>' +
+                      '<div class="review-quote-meta">' +
+                        '<span><strong>' + esc(item.book.title) + '</strong>' + authorLabel + genreLabel + ' · Próx.: ' + esc(formatNextReview(item.stats.nextReviewAt)) + '</span>' +
+                        '<button type="button" class="link-btn" data-rev-now-b="' + esc(item.book.id) + '" data-rev-now-q="' + esc(item.quote.id) + '">Revisar agora</button>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join('')
+              : '<p style="font-size:0.86rem; color:var(--text-muted); margin:0;">Nenhuma citação encontrada para os filtros selecionados.</p>') +
+          '</div>';
+
+        function renderComboOptions(key, filterText) {
+          const listEl = $('combo-list-' + key);
+          if (!listEl) return;
+          const ft = String(filterText || '').trim().toLowerCase();
+
+          let options = [];
+          let currentVal = '';
+          let allLabel = '';
+
+          if (key === 'genre') {
+            allLabel = 'Todos os gêneros';
+            currentVal = reviewCatalogGenre;
+            options = genresInPool.map(function (g) { return { value: g, label: g }; });
+          } else if (key === 'author') {
+            allLabel = 'Todos os autores';
+            currentVal = reviewCatalogAuthor;
+            options = authorsInPool.map(function (a) { return { value: a, label: a }; });
+          } else {
+            allLabel = 'Todos os livros';
+            currentVal = reviewCatalogBookId;
+            options = booksInPool.map(function (bk) { return { value: bk.id, label: bk.title }; });
+          }
+
+          if (ft) {
+            options = options.filter(function (o) { return o.label.toLowerCase().includes(ft); });
+          }
+
+          const allBtn = '<button type="button" class="filter-combo-option ' + (!currentVal ? 'active' : '') + '" data-val="">' + esc(allLabel) + '</button>';
+          const optBtns = options.length
+            ? options.map(function (o) {
+                return '<button type="button" class="filter-combo-option ' + (currentVal === o.value ? 'active' : '') + '" data-val="' + esc(o.value) + '">' + esc(o.label) + '</button>';
+              }).join('')
+            : '<div style="padding:8px 9px;font-size:0.8rem;color:var(--text-muted);">Nenhum resultado.</div>';
+
+          listEl.innerHTML = allBtn + optBtns;
+          listEl.querySelectorAll('.filter-combo-option').forEach(function (optBtn) {
+            optBtn.addEventListener('click', function () {
+              const val = optBtn.dataset.val || '';
+              if (key === 'genre') reviewCatalogGenre = val;
+              else if (key === 'author') reviewCatalogAuthor = val;
+              else reviewCatalogBookId = val;
+              renderReviewCatalog();
+            });
+          });
+        }
+
+        ['genre', 'author', 'book'].forEach(function (key) {
+          const btn = $('combo-btn-' + key);
+          const pop = $('combo-pop-' + key);
+          const inp = $('combo-search-' + key);
+          renderComboOptions(key, '');
+
+          if (btn && pop) {
+            btn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              const willOpen = !pop.classList.contains('open');
+              el.querySelectorAll('.filter-combo-popover').forEach(function (p) { p.classList.remove('open'); });
+              el.querySelectorAll('.filter-combo-btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+              if (willOpen) {
+                pop.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                if (inp) {
+                  inp.value = '';
+                  renderComboOptions(key, '');
+                  setTimeout(function () { inp.focus(); }, 0);
+                }
+              }
+            });
+          }
+
+          if (inp) {
+            inp.addEventListener('click', function (e) { e.stopPropagation(); });
+            inp.addEventListener('input', function () {
+              renderComboOptions(key, inp.value);
+            });
+          }
+        });
+
+        const searchEl = $('review-catalog-search');
+        if (searchEl) {
+          searchEl.addEventListener('input', function () {
+            const pos = searchEl.selectionStart;
+            reviewCatalogSearch = searchEl.value;
+            renderReviewCatalog();
+            const refreshed = $('review-catalog-search');
+            if (refreshed) {
+              refreshed.focus();
+              try { refreshed.setSelectionRange(pos, pos); } catch (e) {}
+            }
+          });
+        }
+
+        const clearBtn = $('clear-cat-filters-btn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            reviewCatalogGenre = '';
+            reviewCatalogAuthor = '';
+            reviewCatalogBookId = '';
+            reviewCatalogSearch = '';
+            renderReviewCatalog();
+          });
+        }
+
         el.querySelectorAll('[data-rev-now-q]').forEach(function (b) {
           b.addEventListener('click', function () {
             const found = getAllQuotes().find(function (x) { return x.book.id === b.dataset.revNowB && x.quote.id === b.dataset.revNowQ; });
             if (!found) return;
             activeFlashcard = found; flashcardRevealed = false; renderFlashcard();
+            closeModal('review-catalog-modal');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         });
@@ -3767,6 +4828,22 @@
           searchInput.addEventListener('input', function () {
             searchQuery = String(searchInput.value || '').trim().toLowerCase();
             renderBooks();
+          });
+        }
+        const sortSelect = $('sort-select');
+        if (sortSelect) {
+          sortSelect.addEventListener('change', function (e) {
+            prefs.sortBy = e.target.value;
+            savePrefs();
+            renderBooks();
+          });
+        }
+        const gridColsSelect = $('grid-cols-select');
+        if (gridColsSelect) {
+          gridColsSelect.addEventListener('change', function (e) {
+            prefs.gridCols = e.target.value;
+            savePrefs();
+            applyGridCols();
           });
         }
 
@@ -3887,6 +4964,17 @@
             if (b) openBookForm(b);
           });
         }
+        if ($('save-detail-reading-meta-btn')) {
+          $('save-detail-reading-meta-btn').addEventListener('click', function () {
+            const b = books.find(function (x) { return x.id === activeBookId; });
+            if (!b) return;
+            b.readYear = Number($('detail-read-year').value) || 0;
+            b.rereadCount = Math.max(0, Number($('detail-reread-count').value) || 0);
+            saveBooks();
+            if (currentShelf !== 'revisao') renderBooks();
+            toast('Dados de leitura salvos.');
+          });
+        }
         if ($('detail-delete-btn')) {
           $('detail-delete-btn').addEventListener('click', function () {
             const b = books.find(function (x) { return x.id === activeBookId; });
@@ -3923,10 +5011,17 @@
             setReviewFilter(btn.dataset.reviewFilter);
           });
         });
-        if ($('toggle-review-catalog-btn')) {
-          $('toggle-review-catalog-btn').addEventListener('click', function () {
-            showReviewCatalog = !showReviewCatalog;
+        if ($('open-review-catalog-btn')) {
+          $('open-review-catalog-btn').addEventListener('click', function () {
             renderReviewCatalog();
+            openModal('review-catalog-modal');
+          });
+        }
+        if ($('shuffle-flashcards-btn')) {
+          $('shuffle-flashcards-btn').addEventListener('click', function () {
+            reviewFilter = 'all';
+            nextFlashcard();
+            toast('Cartões misturados!');
           });
         }
         if ($('toggle-review-summary-btn')) {
@@ -3966,12 +5061,29 @@
         // Tecla Esc fecha o modal mais acima
         document.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape') return;
-          const openOrder = ['confirm-modal', 'book-form-modal', 'appearance-modal', 'genres-modal', 'review-config-modal', 'detail-modal'];
+          closeShelvesDropdown();
+          const openOrder = ['confirm-modal', 'book-form-modal', 'appearance-modal', 'genres-modal', 'review-config-modal', 'review-catalog-modal', 'detail-modal'];
           for (let i = 0; i < openOrder.length; i++) {
             const el = $(openOrder[i]);
             if (el && el.classList.contains('open')) {
               closeModal(openOrder[i]);
               break;
+            }
+          }
+        });
+
+        // Fecha o menu suspenso de estantes ao clicar fora
+        document.addEventListener('click', function (e) {
+          const menu = $('shelves-dropdown-menu');
+          if (menu && !menu.contains(e.target) && e.target !== $('shelves-group-btn')) {
+            closeShelvesDropdown();
+          }
+          const catModal = $('review-catalog-modal');
+          if (catModal && catModal.classList.contains('open')) {
+            const insideCombo = e.target.closest && e.target.closest('.filter-combo');
+            if (!insideCombo) {
+              catModal.querySelectorAll('.filter-combo-popover').forEach(function (p) { p.classList.remove('open'); });
+              catModal.querySelectorAll('.filter-combo-btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
             }
           }
         });
@@ -3984,6 +5096,13 @@
         renderBooks();
       });
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
