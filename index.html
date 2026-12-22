@@ -12,7 +12,7 @@
   <!-- Fontes editoriais com fallbacks nativos para uso 100% offline -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 
   <!-- Google Identity Services (OAuth 2.0 no navegador) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -191,7 +191,6 @@
       padding: 0;
     }
 
-    /* Botões do cabeçalho: engrenagem dobrada e botão + do mesmo tamanho */
     .btn-header-lg {
       width: 46px;
       height: 46px;
@@ -216,7 +215,6 @@
       font-size: 0.78rem;
     }
 
-    /* Abas principais superiores (sem números) */
     .shelves-nav {
       display: flex;
       align-items: center;
@@ -297,7 +295,6 @@
       background-color: var(--accent);
     }
 
-    /* Grupo colado: Gêneros + Ordenar com o mesmo formato dos outros botões */
     .joined-controls {
       display: inline-flex;
       align-items: center;
@@ -307,6 +304,80 @@
     .joined-controls .toolbar-select {
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
+    }
+
+    /* Multi-select de gêneros na seção de Leituras */
+    .genre-multi-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .genre-multi-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .genre-multi-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .genre-multi-popover {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 60;
+      min-width: 210px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-modal);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .genre-multi-popover.open {
+      display: flex;
+    }
+
+    .genre-multi-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .genre-multi-opt:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .genre-multi-manage {
+      margin-top: 4px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      text-align: left;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+      border-radius: 0;
+    }
+
+    .genre-multi-manage:hover {
+      background-color: var(--surface-alt);
     }
 
     /* =========================================================================
@@ -447,7 +518,6 @@
       margin-bottom: 24px;
     }
 
-    /* Barra de busca reduzida em 30% */
     .search-box {
       position: relative;
       flex: 1 1 180px;
@@ -476,18 +546,6 @@
 
     .search-input:focus {
       border-color: var(--accent);
-    }
-
-    /* Grupo: Gêneros + Ordenar com o mesmo formato dos outros botões */
-    .joined-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .joined-controls .toolbar-select {
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
     }
 
     /* =========================================================================
@@ -567,7 +625,6 @@
       background-color: rgba(244, 241, 234, 0.55);
     }
 
-    /* Fita de status estilo Skoob (botão apenas com a cor, sem texto) */
     .status-ribbon {
       position: absolute;
       top: 0;
@@ -681,11 +738,31 @@
       color: #e05a47;
     }
 
+    /* Largura reduzida em 20% para as caixas do retrospecto */
     .paginometro-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin-bottom: 18px;
+      margin: 0 auto 18px;
+      width: 80%;
+      max-width: 80%;
+    }
+
+    #retro-main-heading,
+    #retro-section {
+      width: 80%;
+      max-width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+      .paginometro-bar,
+      #retro-main-heading,
+      #retro-section {
+        width: 100%;
+        max-width: 100%;
+      }
     }
 
     .paginometro-card {
@@ -732,10 +809,6 @@
       border-color: var(--accent);
     }
 
-    .books-grid.cols-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .books-grid.cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -748,12 +821,20 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
+    .books-grid.cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
     @media (max-width: 639px) {
       .books-grid.cols-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px 8px;
       }
       .books-grid.cols-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 8px;
+      }
+      .books-grid.cols-6 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px 8px;
       }
@@ -791,6 +872,65 @@
       padding-bottom: 10px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .retro-year-card.is-collapsed .retro-year-head {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .retro-year-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .retro-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Caixas estáticas (Maior e Menor livro lido) */
+    .retro-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    /* Caixas interativas integradas (Favoritos e Releituras) */
+    .retro-stat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .retro-stat-btn:hover {
+      background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .retro-stat-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
     }
 
     .author-group-title,
@@ -879,7 +1019,6 @@
       color: var(--accent);
     }
 
-    /* Seletor pesquisável dentro de cada filtro do catálogo */
     .filter-combo {
       position: relative;
       display: flex;
@@ -952,7 +1091,6 @@
       font-weight: 600;
     }
 
-    /* Estado vazio */
     .empty-state {
       text-align: center;
       padding: 64px 20px;
@@ -1053,7 +1191,6 @@
       margin-top: 3px;
     }
 
-    /* Tabela de gêneros lidos x citações */
     .genre-stats-panel {
       background-color: var(--surface);
       border: 1px solid var(--border);
@@ -1364,6 +1501,10 @@
       z-index: 200;
     }
 
+    #quote-view-modal {
+      z-index: 250;
+    }
+
     #confirm-modal {
       z-index: 300;
     }
@@ -1421,7 +1562,6 @@
       gap: 8px;
     }
 
-    /* Formulários */
     .form-group {
       margin-bottom: 14px;
     }
@@ -1475,7 +1615,6 @@
       cursor: pointer;
     }
 
-    /* Seções de Aparência */
     .settings-block {
       padding-bottom: 16px;
       margin-bottom: 16px;
@@ -1536,7 +1675,6 @@
       border-radius: 50%;
     }
 
-    /* Listas de ordenação/ocultação */
     .manage-list {
       display: flex;
       flex-direction: column;
@@ -1619,7 +1757,6 @@
       color: #b83b2e;
     }
 
-    /* Busca no catálogo */
     .catalog-box {
       padding: 12px;
       margin-bottom: 16px;
@@ -1693,7 +1830,6 @@
       color: var(--accent);
     }
 
-    /* Prévia de capa */
     .cover-picker {
       display: flex;
       gap: 14px;
@@ -1722,7 +1858,6 @@
       object-fit: cover;
     }
 
-    /* Ficha detalhada do livro */
     .detail-hero {
       display: flex;
       gap: 22px;
@@ -1787,7 +1922,6 @@
       color: var(--text-muted);
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 22px;
@@ -1867,7 +2001,13 @@
         </div>
         <div class="toolbar-controls">
           <div class="joined-controls">
-            <select id="genre-filter-select" class="toolbar-select" aria-label="Filtrar por gênero"></select>
+            <div class="genre-multi-wrap" id="genre-multi-wrap">
+              <button type="button" class="genre-multi-btn" id="genre-multi-btn" aria-haspopup="menu" aria-expanded="false">
+                <span id="genre-multi-label">Gêneros (Todos)</span>
+                <span>▾</span>
+              </button>
+              <div class="genre-multi-popover" id="genre-multi-popover" role="menu"></div>
+            </div>
             <select id="sort-select" class="toolbar-select" aria-label="Ordenar livros">
               <option value="added">Ordem que adicionei</option>
               <option value="title-asc">Alfabética (A–Z)</option>
@@ -1878,10 +2018,10 @@
           </div>
           <select id="grid-cols-select" class="toolbar-select" aria-label="Livros por linha">
             <option value="auto">Automático</option>
-            <option value="2">2 por linha</option>
             <option value="3">3 por linha</option>
             <option value="4">4 por linha</option>
             <option value="5">5 por linha</option>
+            <option value="6">6 por linha</option>
           </select>
         </div>
       </div>
@@ -1943,6 +2083,24 @@
       </div>
       <div class="modal-body">
         <div id="review-catalog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISUALIZAR CITAÇÃO EM JANELA MAIOR (z-index: 250) -->
+  <div class="modal-backdrop" id="quote-view-modal" data-close-modal="quote-view-modal" style="z-index:250;">
+    <div class="modal-panel wide">
+      <div class="modal-header">
+        <h2 id="quote-view-title">Citação</h2>
+        <button type="button" class="btn btn-icon" data-close-btn="quote-view-modal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <blockquote id="quote-view-text" style="font-family:var(--font-serif); font-size:1.35rem; font-style:italic; line-height:1.65; margin:0 0 16px; padding:16px 20px; border-left:4px solid var(--accent); background:var(--bg); border-radius:var(--radius-sm);"></blockquote>
+        <div id="quote-view-note" class="review-quote-note hidden" style="margin-bottom:14px;"></div>
+        <div id="quote-view-meta" style="font-size:0.88rem; color:var(--text-muted);"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="quote-view-open-book-btn">Abrir livro</button>
       </div>
     </div>
   </div>
@@ -2022,6 +2180,7 @@
               <option value="newsreader">Newsreader (Serifa editorial)</option>
               <option value="lora">Lora (Clássica)</option>
               <option value="playfair">Playfair Display (Literária)</option>
+              <option value="nunito">Nunito (Estilo Skoob)</option>
               <option value="inter">Inter (Moderna sem serifa)</option>
               <option value="mono">JetBrains Mono (Monoespaçada)</option>
             </select>
@@ -2030,6 +2189,7 @@
             <label class="form-label" for="font-sans-select" style="font-size:0.7rem;font-weight:600;text-transform:none;letter-spacing:0;margin-bottom:4px;">Interface e menus</label>
             <select id="font-sans-select" class="form-control">
               <option value="inter">Inter / Sistema</option>
+              <option value="nunito">Nunito (Estilo Skoob)</option>
               <option value="lora">Lora (Serifa)</option>
               <option value="mono">JetBrains Mono (Monoespaçada)</option>
             </select>
@@ -2370,9 +2530,10 @@
     (function () {
       'use strict';
 
-      // =======================================================================
-      // CONSTANTES E ESTADO
-      // =======================================================================
+      function $(id) {
+        return document.getElementById(id);
+      }
+
       const DAY_MS = 24 * 60 * 60 * 1000;
       const STORE_BOOKS = 'biblioteca_books_v1';
       const STORE_GENRES = 'biblioteca_genres_v1';
@@ -2410,12 +2571,14 @@
         newsreader: '"Newsreader", Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif',
         lora: '"Lora", Georgia, "Times New Roman", serif',
         playfair: '"Playfair Display", Georgia, "Times New Roman", serif',
+        nunito: '"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
         inter: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
         mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
       };
 
       const FONT_SANS_MAP = {
         inter: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        nunito: '"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
         lora: '"Lora", Georgia, "Times New Roman", serif',
         mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
       };
@@ -2437,7 +2600,6 @@
         'História'
       ];
 
-      // Ícone SVG de coração (substitui o emoji)
       function heartIconSVG(filled, size) {
         const s = size || 16;
         return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + (filled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2457,6 +2619,8 @@
             status: 'lido',
             genre: 'Literatura Brasileira',
             favorite: true,
+            readYear: 2025,
+            rereadCount: 1,
             cover: '',
             review: 'Um dos romances mais brilhantes da literatura brasileira. A ambiguidade de Bentinho como narrador faz com que cada releitura revele novas camadas sobre ciúme, memória e autoengano.',
             quotes: [
@@ -2560,7 +2724,7 @@
       };
 
       let currentShelf = 'todos';
-      let currentGenre = '';
+      let currentGenres = [];
       let searchQuery = '';
       let authorSearchQuery = '';
       let authorLetterFilter = '';
@@ -2576,22 +2740,21 @@
       let reviewCatalogSearch = '';
       let reviewCatalogFavOnly = false;
       let expandedGenreStats = {};
+      let expandedRetroYears = {};
+      let retroFilterYears = {};
+      let quoteViewBookId = null;
       let confirmCallback = null;
       let linkedBackupHandle = null;
 
-      // Estado da integração com o Google Drive
       const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
       const GDRIVE_FILE_NAME = 'biblioteca-backup.json';
+      const STORE_GDRIVE_SESSION = 'biblioteca_gdrive_session_v1';
       let gdriveTokenClient = null;
       let gdriveAccessToken = '';
+      let gdriveExpiresAt = 0;
       let gdriveFileId = '';
-
-      // =======================================================================
-      // UTILITÁRIOS E HELPERS DE DOM
-      // =======================================================================
-      function $(id) {
-        return document.getElementById(id);
-      }
+      let gdriveRefreshTimer = null;
+      let gdriveAutoConnectAttempted = false;
 
       function esc(str) {
         return String(str == null ? '' : str)
@@ -2648,9 +2811,6 @@
         }, 2400);
       }
 
-      // =======================================================================
-      // PERSISTÊNCIA (LOCALSTORAGE) E NORMALIZAÇÃO
-      // =======================================================================
       function normalizeSrsPrefs(raw) {
         const s = raw && typeof raw === 'object' ? raw : {};
         return {
@@ -2717,21 +2877,15 @@
       }
 
       function saveBooks() {
-        try {
-          localStorage.setItem(STORE_BOOKS, JSON.stringify(books));
-        } catch (e) {}
+        try { localStorage.setItem(STORE_BOOKS, JSON.stringify(books)); } catch (e) {}
       }
 
       function saveGenres() {
-        try {
-          localStorage.setItem(STORE_GENRES, JSON.stringify(genres));
-        } catch (e) {}
+        try { localStorage.setItem(STORE_GENRES, JSON.stringify(genres)); } catch (e) {}
       }
 
       function savePrefs() {
-        try {
-          localStorage.setItem(STORE_PREFS, JSON.stringify(prefs));
-        } catch (e) {}
+        try { localStorage.setItem(STORE_PREFS, JSON.stringify(prefs)); } catch (e) {}
       }
 
       function loadAll() {
@@ -2767,14 +2921,11 @@
           });
         }
         if (!prefs.sortBy) prefs.sortBy = 'added';
-        if (!prefs.gridCols) prefs.gridCols = 'auto';
+        if (!prefs.gridCols || prefs.gridCols === '2') prefs.gridCols = 'auto';
         if (!Array.isArray(prefs.hiddenShelves)) prefs.hiddenShelves = [];
         if (!Array.isArray(prefs.hiddenGenres)) prefs.hiddenGenres = [];
       }
 
-      // =======================================================================
-      // FORMATADORES DE DATA / INTERVALO
-      // =======================================================================
       function formatDays(days) {
         const d = Number(days) || 0;
         if (d <= 0) return '—';
@@ -2788,9 +2939,6 @@
         return 'em ' + diffDays + 'd';
       }
 
-      // =======================================================================
-      // MODAIS E SIDEBAR
-      // =======================================================================
       function openModal(id) {
         const el = $(id);
         if (el) el.classList.add('open');
@@ -2816,9 +2964,6 @@
         document.body.classList.remove('sidebar-open');
       }
 
-      // =======================================================================
-      // APARÊNCIA, TIPOGRAFIA E ABAS PRINCIPAIS
-      // =======================================================================
       function applyAppearance() {
         const html = document.documentElement;
         html.setAttribute('data-theme', prefs.theme || 'light');
@@ -2857,44 +3002,37 @@
 
       function setTheme(theme) {
         prefs.theme = theme === 'dark' ? 'dark' : 'light';
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function setPaperTone(paper) {
         prefs.paper = paper === 'white' ? 'white' : 'sepia';
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function setAccent(color) {
         prefs.accent = color;
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function setFontSerif(key) {
         prefs.fontSerif = key;
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function setFontSans(key) {
         prefs.fontSans = key;
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function setQuoteSize(size) {
         prefs.quoteSize = size;
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function setNavLayout(layout) {
         prefs.navLayout = layout === 'sidebar' ? 'sidebar' : 'top';
-        savePrefs();
-        applyAppearance();
+        savePrefs(); applyAppearance();
       }
 
       function renderAccentSwatches() {
@@ -2911,16 +3049,12 @@
           '<input type="color" id="custom-accent-input" value="' + esc(prefs.accent || '#9c4a32') + '" style="width:28px;height:28px;border:none;background:none;cursor:pointer;padding:0;" title="Cor personalizada" />';
 
         box.querySelectorAll('[data-accent]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            setAccent(btn.dataset.accent);
-          });
+          btn.addEventListener('click', function () { setAccent(btn.dataset.accent); });
         });
 
         const custom = $('custom-accent-input');
         if (custom) {
-          custom.addEventListener('input', function (e) {
-            setAccent(e.target.value);
-          });
+          custom.addEventListener('input', function (e) { setAccent(e.target.value); });
         }
       }
 
@@ -2930,14 +3064,9 @@
         SHELVES.forEach(function (s) { map[s.id] = s; });
         const result = [];
         order.forEach(function (id) {
-          if (map[id]) {
-            result.push(map[id]);
-            delete map[id];
-          }
+          if (map[id]) { result.push(map[id]); delete map[id]; }
         });
-        Object.keys(map).forEach(function (id) {
-          result.push(map[id]);
-        });
+        Object.keys(map).forEach(function (id) { result.push(map[id]); });
         return result;
       }
 
@@ -3013,10 +3142,7 @@
 
       function toggleShelvesDropdown(anchorBtn, items) {
         const existing = $('shelves-dropdown-menu');
-        if (existing) {
-          closeShelvesDropdown();
-          return;
-        }
+        if (existing) { closeShelvesDropdown(); return; }
         const menu = document.createElement('div');
         menu.id = 'shelves-dropdown-menu';
         menu.className = 'shelf-dropdown-menu';
@@ -3060,17 +3186,11 @@
         if ($('retro-section')) $('retro-section').classList.toggle('hidden', !isRetro);
         if ($('review-section')) $('review-section').classList.toggle('hidden', !isReview);
 
-        if (isReview) {
-          nextFlashcard();
-        } else if (isAuthors) {
-          renderAuthorsSection();
-        } else if (isReviews) {
-          renderReviewsSection();
-        } else if (isRetro) {
-          renderRetroSection();
-        } else {
-          renderBooks();
-        }
+        if (isReview) nextFlashcard();
+        else if (isAuthors) renderAuthorsSection();
+        else if (isReviews) renderReviewsSection();
+        else if (isRetro) renderRetroSection();
+        else renderBooks();
       }
 
       function openAppearanceModal() {
@@ -3090,9 +3210,7 @@
         const a = order.indexOf(id);
         const b = order.indexOf(targetId);
         if (a < 0 || b < 0) return;
-        const tmp = order[a];
-        order[a] = order[b];
-        order[b] = tmp;
+        const tmp = order[a]; order[a] = order[b]; order[b] = tmp;
         prefs.shelfOrder = order;
         savePrefs();
         renderShelves();
@@ -3143,32 +3261,26 @@
         });
       }
 
-      function renderManageShelvesList() {
-        renderManageSubset('manage-shelves-list', false);
-      }
-
-      function renderManageReadingsList() {
-        renderManageSubset('manage-readings-list', true);
-      }
+      function renderManageShelvesList() { renderManageSubset('manage-shelves-list', false); }
+      function renderManageReadingsList() { renderManageSubset('manage-readings-list', true); }
 
       function applyGridCols() {
         const grid = $('books-grid');
         if (!grid) return;
-        grid.classList.remove('cols-2', 'cols-3', 'cols-4', 'cols-5');
+        grid.classList.remove('cols-3', 'cols-4', 'cols-5', 'cols-6');
         const c = String(prefs.gridCols || 'auto');
-        if (['2', '3', '4', '5'].includes(c)) grid.classList.add('cols-' + c);
+        if (['3', '4', '5', '6'].includes(c)) grid.classList.add('cols-' + c);
         if ($('grid-cols-select')) $('grid-cols-select').value = c;
       }
 
-      // Páginas lidas referentes apenas a livros lidos e relidos (+ páginas lidas de abandonados se houver)
       function renderPaginometro() {
         const bar = $('paginometro-bar');
         if (!bar) return;
-        const readBooks = books.filter(function (b) { return b.status === 'lido'; });
-        const readingBooks = books.filter(function (b) { return b.status === 'lendo'; });
+        const readBooks = books.filter(function (b) { return b.status === 'lido' || b.status === 'relido'; });
         const totalReadPages = books.reduce(function (sum, b) {
-          if (b.status === 'lido') {
-            const mult = 1 + Math.max(0, Number(b.rereadCount) || 0);
+          if (b.status === 'lido' || b.status === 'relido') {
+            const extra = Math.max(0, Number(b.rereadCount) || 0);
+            const mult = 1 + extra;
             return sum + (Number(b.pages) || 0) * mult;
           }
           if (b.status === 'abandonado') {
@@ -3176,13 +3288,15 @@
           }
           return sum;
         }, 0);
-        const totalRereads = readBooks.reduce(function (sum, b) {
-          return sum + Math.max(0, Number(b.rereadCount) || 0);
+        const totalRereads = books.reduce(function (sum, b) {
+          const count = Math.max(0, Number(b.rereadCount) || 0);
+          if (count > 0) return sum + count;
+          if (b.status === 'relido') return sum + 1;
+          return sum;
         }, 0);
         bar.innerHTML =
           '<div class="paginometro-card"><div class="paginometro-val">' + totalReadPages.toLocaleString('pt-BR') + '</div><div class="paginometro-label">Páginas lidas (lidos e relidos)</div></div>' +
           '<div class="paginometro-card"><div class="paginometro-val">' + readBooks.length + '</div><div class="paginometro-label">Livros lidos</div></div>' +
-          '<div class="paginometro-card"><div class="paginometro-val">' + readingBooks.length + '</div><div class="paginometro-label">Lendo agora</div></div>' +
           '<div class="paginometro-card"><div class="paginometro-val">' + totalRereads + '</div><div class="paginometro-label">Releituras</div></div>';
       }
 
@@ -3204,7 +3318,7 @@
           if (currentShelf === 'favoritos' && !b.favorite) return false;
           if (currentShelf === 'relidos' && !(b.status === 'relido' || Number(b.rereadCount) > 0 || b.previouslyRead)) return false;
           if (['lendo', 'quero-ler', 'lido', 'abandonado'].includes(currentShelf) && b.status !== currentShelf) return false;
-          if (currentGenre && b.genre !== currentGenre) return false;
+          if (currentGenres.length > 0 && !currentGenres.includes(b.genre)) return false;
           if (searchQuery) {
             const hay = (b.title + ' ' + b.author + ' ' + (b.quotes || []).map(function (q) { return q.text; }).join(' ')).toLowerCase();
             if (!hay.includes(searchQuery)) return false;
@@ -3449,7 +3563,7 @@
         if (!el) return;
         renderPaginometro();
         const map = {};
-        books.filter(function (b) { return b.status === 'lido' || Number(b.readYear) > 0; }).forEach(function (b) {
+        books.filter(function (b) { return b.status === 'lido' || b.status === 'relido' || Number(b.readYear) > 0; }).forEach(function (b) {
           const y = Number(b.readYear) > 0 ? String(b.readYear) : 'Sem ano definido';
           if (!map[y]) map[y] = { year: y, books: [], pages: 0 };
           map[y].books.push(b);
@@ -3468,35 +3582,103 @@
         el.innerHTML =
           years.map(function (y) {
             const g = map[y];
+            const isOpen = Boolean(expandedRetroYears[y]);
+            const yearFilters = retroFilterYears[y] && typeof retroFilterYears[y] === 'object'
+              ? retroFilterYears[y]
+              : { favs: false, rereads: false };
+
+            const withPages = g.books.filter(function (b) { return Number(b.pages) > 0; });
+            const sortedByPages = withPages.slice().sort(function (a, b) { return (Number(b.pages) || 0) - (Number(a.pages) || 0); });
+            const largest = sortedByPages.length ? sortedByPages[0] : null;
+            const smallest = sortedByPages.length ? sortedByPages[sortedByPages.length - 1] : null;
+            const favBooks = g.books.filter(function (b) { return Boolean(b.favorite); });
+            const yearRereads = g.books.reduce(function (sum, b) {
+              const count = Math.max(0, Number(b.rereadCount) || 0);
+              if (count > 0) return sum + count;
+              if (b.status === 'relido') return sum + 1;
+              return sum;
+            }, 0);
+
+            const booksToShow = g.books.filter(function (b) {
+              const isFav = Boolean(b.favorite);
+              const isReread = b.status === 'relido' || Number(b.rereadCount) > 0;
+              if (yearFilters.favs && yearFilters.rereads) return isFav && isReread;
+              if (yearFilters.favs) return isFav;
+              if (yearFilters.rereads) return isReread;
+              return true;
+            });
+
             return (
-              '<div class="retro-year-card">' +
-                '<div class="retro-year-head">' +
-                  '<h3 class="retro-year-title">' + esc(g.year) + '</h3>' +
+              '<div class="retro-year-card ' + (isOpen ? '' : 'is-collapsed') + '">' +
+                '<div class="retro-year-head" data-toggle-retro-year="' + esc(y) + '">' +
+                  '<div style="display:flex; align-items:center; gap:8px;">' +
+                    '<span style="font-size:0.85rem; color:var(--text-muted); width:14px; display:inline-block;">' + (isOpen ? '▾' : '▸') + '</span>' +
+                    '<h3 class="retro-year-title">' + esc(g.year) + '</h3>' +
+                  '</div>' +
                   '<span style="font-size:0.86rem; font-weight:600; color:var(--accent);">' + g.books.length + ' livro(s) · ' + g.pages.toLocaleString('pt-BR') + ' páginas</span>' +
                 '</div>' +
-                '<div class="author-books-list" style="margin-top:12px;">' +
-                  g.books.map(function (b) {
-                    const rr = formatRereadLabel(b.rereadCount);
-                    return (
-                      '<button type="button" class="author-book-chip" data-open-retro-book="' + esc(b.id) + '">' +
-                        '<div style="min-width:0; flex:1;">' +
-                          '<div style="font-family:var(--font-serif); font-weight:600;">' + esc(b.title) + '</div>' +
-                          '<div style="font-size:0.78rem; color:var(--text-muted);">' + esc(b.author) + (b.pages ? ' · ' + b.pages + ' pág.' : '') + (rr ? ' · ' + rr : '') + '</div>' +
-                        '</div>' +
-                      '</button>'
-                    );
-                  }).join('') +
-                '</div>' +
+                (isOpen ? (
+                  '<div class="retro-year-body">' +
+                    '<div class="retro-stats-row">' +
+                      (largest ? '<span class="retro-stat-pill"><strong>Maior:</strong> ' + esc(largest.title) + ' (' + largest.pages + ' pág.)</span>' : '') +
+                      (smallest ? '<span class="retro-stat-pill"><strong>Menor:</strong> ' + esc(smallest.title) + ' (' + smallest.pages + ' pág.)</span>' : '') +
+                      '<button type="button" class="retro-stat-btn ' + (yearFilters.favs ? 'active' : '') + '" data-retro-filter-year="' + esc(y) + '" data-retro-filter-mode="favs">' +
+                        '<strong>Favoritos:</strong> ' + favBooks.length +
+                      '</button>' +
+                      '<button type="button" class="retro-stat-btn ' + (yearFilters.rereads ? 'active' : '') + '" data-retro-filter-year="' + esc(y) + '" data-retro-filter-mode="rereads">' +
+                        '<strong>Releituras:</strong> ' + yearRereads +
+                      '</button>' +
+                    '</div>' +
+                    '<div class="author-books-list">' +
+                      booksToShow.map(function (b) {
+                        const rLabel = formatRereadLabel(b.rereadCount);
+                        return (
+                          '<button type="button" class="author-book-chip" data-open-retro-book="' + esc(b.id) + '">' +
+                            '<div style="min-width:0; flex:1;">' +
+                              '<div style="font-family:var(--font-serif); font-weight:600;">' + esc(b.title) + '</div>' +
+                              '<div style="font-size:0.78rem; color:var(--text-muted);">' +
+                                esc(b.author) +
+                                (b.pages ? ' · ' + b.pages + ' pág.' : '') +
+                                (rLabel ? ' · ' + rLabel : '') +
+                                (b.favorite ? ' · ★' : '') +
+                              '</div>' +
+                            '</div>' +
+                          '</button>'
+                        );
+                      }).join('') +
+                    '</div>' +
+                  '</div>'
+                ) : '') +
               '</div>'
             );
           }).join('');
+
+        el.querySelectorAll('[data-toggle-retro-year]').forEach(function (head) {
+          head.addEventListener('click', function () {
+            const y = head.dataset.toggleRetroYear;
+            expandedRetroYears[y] = !expandedRetroYears[y];
+            renderRetroSection();
+          });
+        });
+
+        el.querySelectorAll('[data-retro-filter-year]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const y = btn.dataset.retroFilterYear;
+            const mode = btn.dataset.retroFilterMode;
+            if (!retroFilterYears[y]) retroFilterYears[y] = { favs: false, rereads: false };
+            retroFilterYears[y][mode] = !retroFilterYears[y][mode];
+            renderRetroSection();
+          });
+        });
+
         el.querySelectorAll('[data-open-retro-book]').forEach(function (btn) {
           btn.addEventListener('click', function () { openDetailModal(btn.dataset.openRetroBook); });
         });
       }
 
       // =======================================================================
-      // INTEGRAÇÃO COM GOOGLE DRIVE (OAuth 2.0 + REST API v3)
+      // BACKUP LOCAL E GOOGLE DRIVE
       // =======================================================================
       function buildBackupPayload() {
         return {
@@ -3525,9 +3707,7 @@
         }
 
         const supported = typeof window.showSaveFilePicker === 'function';
-        if (linkBtn) {
-          linkBtn.classList.toggle('hidden', !supported || Boolean(linkedBackupHandle));
-        }
+        if (linkBtn) linkBtn.classList.toggle('hidden', !supported || Boolean(linkedBackupHandle));
         if (syncBtn) syncBtn.classList.toggle('hidden', !linkedBackupHandle);
         if (unlinkBtn) unlinkBtn.classList.toggle('hidden', !linkedBackupHandle);
         if (hintEl && !supported) {
@@ -3604,16 +3784,9 @@
             if (data.prefs && typeof data.prefs === 'object') {
               prefs = Object.assign({}, prefs, data.prefs);
             }
-            saveBooks();
-            saveGenres();
-            savePrefs();
-            applyAppearance();
-            if (currentShelf === 'revisao') {
-              activeFlashcard = null;
-              nextFlashcard();
-            } else {
-              renderBooks();
-            }
+            saveBooks(); saveGenres(); savePrefs(); applyAppearance();
+            if (currentShelf === 'revisao') { activeFlashcard = null; nextFlashcard(); }
+            else renderBooks();
             toast('Backup importado.');
           } catch (err) {
             toast('Arquivo de backup inválido.');
@@ -3621,6 +3794,99 @@
           e.target.value = '';
         };
         reader.readAsText(file);
+      }
+
+      function saveGDriveSession() {
+        try {
+          if (gdriveAccessToken && gdriveExpiresAt > Date.now()) {
+            localStorage.setItem(STORE_GDRIVE_SESSION, JSON.stringify({
+              accessToken: gdriveAccessToken,
+              expiresAt: gdriveExpiresAt,
+              fileId: gdriveFileId || ''
+            }));
+          } else {
+            localStorage.removeItem(STORE_GDRIVE_SESSION);
+          }
+        } catch (e) {}
+      }
+
+      function clearGDriveSession() {
+        gdriveAccessToken = '';
+        gdriveExpiresAt = 0;
+        gdriveFileId = '';
+        if (gdriveRefreshTimer) {
+          clearTimeout(gdriveRefreshTimer);
+          gdriveRefreshTimer = null;
+        }
+        try { localStorage.removeItem(STORE_GDRIVE_SESSION); } catch (e) {}
+      }
+
+      function scheduleGDriveSilentRefresh() {
+        if (gdriveRefreshTimer) {
+          clearTimeout(gdriveRefreshTimer);
+          gdriveRefreshTimer = null;
+        }
+        if (!gdriveExpiresAt || !prefs.gdriveClientId) return;
+        const msUntilRefresh = Math.max(5000, gdriveExpiresAt - Date.now() - 120000);
+        gdriveRefreshTimer = setTimeout(function () {
+          requestGDriveToken(true).catch(function () {});
+        }, msUntilRefresh);
+      }
+
+      function restoreGDriveSession() {
+        try {
+          const raw = localStorage.getItem(STORE_GDRIVE_SESSION);
+          if (!raw) return false;
+          const s = JSON.parse(raw);
+          if (s && s.accessToken && Number(s.expiresAt) > Date.now() + 10000) {
+            gdriveAccessToken = s.accessToken;
+            gdriveExpiresAt = Number(s.expiresAt);
+            gdriveFileId = s.fileId || '';
+            scheduleGDriveSilentRefresh();
+            return true;
+          }
+        } catch (e) {}
+        clearGDriveSession();
+        return false;
+      }
+
+      function requestGDriveToken(silent) {
+        return new Promise(function (resolve, reject) {
+          saveGDriveClientId();
+          const clientId = (prefs.gdriveClientId || '').trim();
+          if (!clientId) {
+            if (!silent) toast('Cole o seu Google OAuth Client ID primeiro.');
+            return reject(new Error('Missing Client ID'));
+          }
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            if (!silent) toast('Biblioteca do Google ainda carregando ou sem conexão.');
+            return reject(new Error('GIS not ready'));
+          }
+          try {
+            gdriveTokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: GDRIVE_SCOPE,
+              callback: function (resp) {
+                if (resp && resp.error) {
+                  if (!silent) toast('Falha ao conectar: ' + resp.error);
+                  return reject(new Error(resp.error));
+                }
+                gdriveAccessToken = resp.access_token || '';
+                const expiresInSec = Number(resp.expires_in) || 3600;
+                gdriveExpiresAt = Date.now() + expiresInSec * 1000;
+                saveGDriveSession();
+                scheduleGDriveSilentRefresh();
+                updateGDriveUI();
+                if (!silent) toast('Conectado ao Google Drive.');
+                resolve(gdriveAccessToken);
+              }
+            });
+            gdriveTokenClient.requestAccessToken({ prompt: silent ? 'none' : '' });
+          } catch (err) {
+            if (!silent) toast('Erro ao iniciar login do Google.');
+            reject(err);
+          }
+        });
       }
 
       function updateGDriveUI() {
@@ -3635,13 +3901,15 @@
           input.value = prefs.gdriveClientId || '';
         }
 
-        const connected = Boolean(gdriveAccessToken);
+        const connected = Boolean(gdriveAccessToken && gdriveExpiresAt > Date.now());
         if (statusEl) {
           if (connected) {
             const last = prefs.lastGDriveSyncAt
               ? new Date(prefs.lastGDriveSyncAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
               : 'ainda não sincronizado';
-            statusEl.textContent = 'Conectado · Última sincronização: ' + last;
+            statusEl.textContent = 'Conectado (renovação automática ativa) · Última sincronização: ' + last;
+          } else if (prefs.gdriveClientId) {
+            statusEl.textContent = 'Desconectado · Reconexão automática disponível.';
           } else {
             statusEl.textContent = 'Desconectado.';
           }
@@ -3660,96 +3928,81 @@
       }
 
       function connectGoogleDrive() {
-        saveGDriveClientId();
-        const clientId = (prefs.gdriveClientId || '').trim();
-        if (!clientId) {
-          toast('Cole o seu Google OAuth Client ID primeiro.');
-          return;
-        }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          toast('Biblioteca do Google ainda carregando ou sem conexão.');
-          return;
-        }
-        try {
-          gdriveTokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
-            scope: GDRIVE_SCOPE,
-            callback: function (resp) {
-              if (resp && resp.error) {
-                toast('Falha ao conectar: ' + resp.error);
-                return;
-              }
-              gdriveAccessToken = resp.access_token || '';
-              updateGDriveUI();
-              toast('Conectado ao Google Drive.');
-            }
-          });
-          gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
-        } catch (err) {
-          toast('Erro ao iniciar login do Google.');
-        }
+        requestGDriveToken(false).catch(function () {});
       }
 
       function disconnectGoogleDrive() {
         if (gdriveAccessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
-          try {
-            window.google.accounts.oauth2.revoke(gdriveAccessToken, function () {});
-          } catch (e) {}
+          try { window.google.accounts.oauth2.revoke(gdriveAccessToken, function () {}); } catch (e) {}
         }
-        gdriveAccessToken = '';
-        gdriveFileId = '';
+        clearGDriveSession();
         updateGDriveUI();
         toast('Desconectado do Google Drive.');
       }
 
+      async function ensureGDriveToken(allowPrompt) {
+        if (gdriveAccessToken && gdriveExpiresAt > Date.now() + 30000) {
+          return gdriveAccessToken;
+        }
+        try {
+          return await requestGDriveToken(true);
+        } catch (e) {
+          if (allowPrompt) return await requestGDriveToken(false);
+          throw e;
+        }
+      }
+
       async function findGDriveBackupFileId() {
-        if (!gdriveAccessToken) return '';
+        const token = await ensureGDriveToken(false);
+        if (!token) return '';
         const q = "name='" + GDRIVE_FILE_NAME + "' and trashed=false";
         const url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) + '&fields=files(id,name,modifiedTime)';
-        const res = await fetch(url, {
-          headers: { Authorization: 'Bearer ' + gdriveAccessToken }
-        });
+        const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+        if (res.status === 401) {
+          clearGDriveSession();
+          const fresh = await ensureGDriveToken(false);
+          const retry = await fetch(url, { headers: { Authorization: 'Bearer ' + fresh } });
+          if (!retry.ok) throw new Error('Erro ao buscar arquivo no Drive');
+          const dataRetry = await retry.json();
+          if (dataRetry.files && dataRetry.files.length > 0) {
+            gdriveFileId = dataRetry.files[0].id;
+            saveGDriveSession();
+            return gdriveFileId;
+          }
+          return '';
+        }
         if (!res.ok) throw new Error('Erro ao buscar arquivo no Drive');
         const data = await res.json();
         if (data.files && data.files.length > 0) {
           gdriveFileId = data.files[0].id;
+          saveGDriveSession();
           return gdriveFileId;
         }
         return '';
       }
 
       async function saveToGoogleDrive() {
-        if (!gdriveAccessToken) {
-          toast('Conecte ao Google Drive primeiro.');
-          return;
-        }
         try {
+          const token = await ensureGDriveToken(true);
           toast('Salvando no Google Drive...');
           const fileId = gdriveFileId || await findGDriveBackupFileId();
           const content = JSON.stringify(buildBackupPayload(), null, 2);
           const metadata = { name: GDRIVE_FILE_NAME, mimeType: 'application/json' };
-
           let url = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
           let method = 'POST';
           if (fileId) {
             url = 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(fileId) + '?uploadType=multipart';
             method = 'PATCH';
           }
-
           const boundary = '-------biblioteca-boundary-' + Date.now();
           const body =
-            '--' + boundary + '\r\n' +
-            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-            JSON.stringify(metadata) + '\r\n' +
-            '--' + boundary + '\r\n' +
-            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-            content + '\r\n' +
-            '--' + boundary + '--';
-
+            '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify(metadata) + '\r\n--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+            content + '\r\n--' + boundary + '--';
           const res = await fetch(url, {
             method: method,
             headers: {
-              Authorization: 'Bearer ' + gdriveAccessToken,
+              Authorization: 'Bearer ' + token,
               'Content-Type': 'multipart/related; boundary=' + boundary
             },
             body: body
@@ -3757,12 +4010,9 @@
           if (!res.ok) throw new Error('Falha no upload');
           const result = await res.json();
           if (result && result.id) gdriveFileId = result.id;
-
           prefs.lastGDriveSyncAt = Date.now();
           prefs.lastBackupAt = prefs.lastGDriveSyncAt;
-          savePrefs();
-          updateBackupUI();
-          updateGDriveUI();
+          savePrefs(); saveGDriveSession(); updateBackupUI(); updateGDriveUI();
           toast('Backup salvo no Google Drive.');
         } catch (err) {
           toast('Erro ao salvar no Google Drive.');
@@ -3770,24 +4020,17 @@
       }
 
       async function loadFromGoogleDrive() {
-        if (!gdriveAccessToken) {
-          toast('Conecte ao Google Drive primeiro.');
-          return;
-        }
         try {
+          const token = await ensureGDriveToken(true);
           toast('Carregando do Google Drive...');
-          const fileId = await findGDriveBackupFileId();
-          if (!fileId) {
-            toast('Nenhum arquivo biblioteca-backup.json encontrado.');
-            return;
-          }
+          const fileId = gdriveFileId || await findGDriveBackupFileId();
+          if (!fileId) { toast('Nenhum arquivo biblioteca-backup.json encontrado.'); return; }
           const res = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media', {
-            headers: { Authorization: 'Bearer ' + gdriveAccessToken }
+            headers: { Authorization: 'Bearer ' + token }
           });
           if (!res.ok) throw new Error('Falha ao baixar backup');
           const data = await res.json();
           if (!data || !Array.isArray(data.books)) throw new Error('Formato inválido');
-
           books = data.books;
           normalizeBooksData();
           if (Array.isArray(data.genres)) genres = data.genres;
@@ -3797,36 +4040,86 @@
             if (!prefs.gdriveClientId && keptClientId) prefs.gdriveClientId = keptClientId;
           }
           prefs.lastGDriveSyncAt = Date.now();
-          saveBooks();
-          saveGenres();
-          savePrefs();
-          applyAppearance();
-          updateGDriveUI();
-          if (currentShelf === 'revisao') {
-            activeFlashcard = null;
-            nextFlashcard();
-          } else {
-            renderBooks();
-          }
+          saveBooks(); saveGenres(); savePrefs(); saveGDriveSession(); applyAppearance(); updateGDriveUI();
+          if (currentShelf === 'revisao') { activeFlashcard = null; nextFlashcard(); }
+          else renderBooks();
           toast('Dados carregados do Google Drive.');
         } catch (err) {
           toast('Erro ao carregar do Google Drive.');
         }
       }
 
+      function tryAutoConnectGoogleDrive() {
+        if (gdriveAutoConnectAttempted || !prefs.gdriveClientId) return;
+        gdriveAutoConnectAttempted = true;
+        if (restoreGDriveSession()) {
+          updateGDriveUI();
+          return;
+        }
+        const trySilent = function (attempt) {
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            requestGDriveToken(true).catch(function () {});
+            return;
+          }
+          if (attempt < 8) {
+            setTimeout(function () { trySilent(attempt + 1); }, 800);
+          }
+        };
+        trySilent(0);
+      }
+
       // =======================================================================
-      // GÊNEROS (DROPDOWN AO LADO DA BUSCA + GERENCIAMENTO COM EDIÇÃO)
+      // GÊNEROS (MULTI-SELEÇÃO NA SEÇÃO LEITURAS)
       // =======================================================================
       function renderGenres() {
-        const sel = $('genre-filter-select');
-        if (!sel) return;
+        const label = $('genre-multi-label');
+        const pop = $('genre-multi-popover');
+        if (!label || !pop) return;
         const visible = genres.filter(function (g) { return !prefs.hiddenGenres.includes(g); });
-        sel.innerHTML =
-          '<option value="">Gêneros (Todos)</option>' +
+        currentGenres = currentGenres.filter(function (g) { return visible.includes(g); });
+
+        if (currentGenres.length === 0) label.textContent = 'Gêneros (Todos)';
+        else if (currentGenres.length === 1) label.textContent = currentGenres[0];
+        else label.textContent = 'Gêneros (' + currentGenres.length + ')';
+
+        pop.innerHTML =
           visible.map(function (g) {
-            return '<option value="' + esc(g) + '"' + (currentGenre === g ? ' selected' : '') + '>' + esc(g) + '</option>';
+            const checked = currentGenres.includes(g) ? ' checked' : '';
+            return '<label class="genre-multi-opt"><input type="checkbox" value="' + esc(g) + '"' + checked + ' /><span>' + esc(g) + '</span></label>';
           }).join('') +
-          '<option value="__manage__">+ Gerenciar gêneros...</option>';
+          (currentGenres.length ? '<button type="button" class="genre-multi-manage" id="genre-multi-clear">Limpar seleção</button>' : '') +
+          '<button type="button" class="genre-multi-manage" id="genre-multi-manage">+ Gerenciar gêneros...</button>';
+
+        pop.querySelectorAll('input[type="checkbox"]').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            if (chk.checked) {
+              if (!currentGenres.includes(chk.value)) currentGenres.push(chk.value);
+            } else {
+              currentGenres = currentGenres.filter(function (x) { return x !== chk.value; });
+            }
+            renderGenres();
+            if (currentShelf !== 'revisao') renderBooks();
+          });
+        });
+
+        const clearBtn = $('genre-multi-clear');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            currentGenres = [];
+            renderGenres();
+            if (currentShelf !== 'revisao') renderBooks();
+          });
+        }
+
+        const manageBtn = $('genre-multi-manage');
+        if (manageBtn) {
+          manageBtn.addEventListener('click', function () {
+            pop.classList.remove('open');
+            const btn = $('genre-multi-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            openGenresModal();
+          });
+        }
       }
 
       function fillGenreSelect(selectId, selectedVal) {
@@ -3861,7 +4154,6 @@
           );
         }).join('');
 
-        // Editar nome do gênero
         list.querySelectorAll('[data-g-edit]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const idx = Number(btn.dataset.gEdit);
@@ -3887,7 +4179,7 @@
               genres[idx] = newName;
               prefs.hiddenGenres = prefs.hiddenGenres.map(function (x) { return x === oldName ? newName : x; });
               books.forEach(function (b) { if (b.genre === oldName) b.genre = newName; });
-              if (currentGenre === oldName) currentGenre = newName;
+              currentGenres = currentGenres.map(function (x) { return x === oldName ? newName : x; });
               saveGenres(); savePrefs(); saveBooks(); renderGenres(); renderManageGenresList();
               if (currentShelf !== 'revisao') renderBooks();
               toast('Gênero renomeado.');
@@ -3922,7 +4214,7 @@
             genres = genres.filter(function (x) { return x !== name; });
             prefs.hiddenGenres = prefs.hiddenGenres.filter(function (x) { return x !== name; });
             books.forEach(function (b) { if (b.genre === name) b.genre = ''; });
-            if (currentGenre === name) currentGenre = '';
+            currentGenres = currentGenres.filter(function (x) { return x !== name; });
             saveGenres(); savePrefs(); saveBooks(); renderGenres(); renderManageGenresList();
             if (currentShelf !== 'revisao') renderBooks();
           });
@@ -3989,12 +4281,6 @@
         if (wrap) wrap.classList.toggle('hidden', status !== 'abandonado');
         const prevWrap = $('detail-previously-read-wrap');
         if (prevWrap) prevWrap.classList.toggle('hidden', status !== 'quero-ler');
-      }
-
-      function syncDetailAbandonedPages() {
-        const status = $('detail-status') ? $('detail-status').value : '';
-        const wrap = $('detail-abandoned-pages-wrap');
-        if (wrap) wrap.classList.toggle('hidden', status !== 'abandonado');
       }
 
       function openBookForm(book) {
@@ -4064,9 +4350,7 @@
       /* ---------- ISBN ---------- */
       const ISBN_HINT = 'Digite o ISBN (10 ou 13 dígitos) para preencher título, autor, capa, páginas, editora e ano.';
 
-      function cleanIsbn(str) {
-        return String(str || '').toUpperCase().replace(/[^0-9X]/g, '');
-      }
+      function cleanIsbn(str) { return String(str || '').toUpperCase().replace(/[^0-9X]/g, ''); }
 
       function isValidIsbn(isbn) {
         if (/^\d{13}$/.test(isbn)) {
@@ -4104,9 +4388,7 @@
         el.classList.toggle('is-ok', kind === 'ok');
       }
 
-      function httpsUrl(url) {
-        return String(url || '').replace(/^http:\/\//, 'https://');
-      }
+      function httpsUrl(url) { return String(url || '').replace(/^http:\/\//, 'https://'); }
 
       function googleCoverUrl(v) {
         const links = v && v.imageLinks;
@@ -4342,11 +4624,8 @@
               applyBookInfo(c, true);
               if (!c.cover) clearCover();
               box.classList.add('hidden');
-              if (c.isbn && isValidIsbn(c.isbn)) {
-                fillFromIsbnSilently(c.isbn);
-              } else {
-                setIsbnMsg(c.isbn ? 'Dados preenchidos a partir do catálogo.' : 'Esse resultado não tem ISBN cadastrado. Você pode digitá-lo acima.', c.isbn ? 'ok' : '');
-              }
+              if (c.isbn && isValidIsbn(c.isbn)) fillFromIsbnSilently(c.isbn);
+              else setIsbnMsg(c.isbn ? 'Dados preenchidos a partir do catálogo.' : 'Esse resultado não tem ISBN cadastrado. Você pode digitá-lo acima.', c.isbn ? 'ok' : '');
             });
           });
         } catch (err) {
@@ -4434,8 +4713,7 @@
             const q = (b.quotes || []).find(function (x) { return x.id === btn.dataset.qFav; });
             if (!q) return;
             q.favorite = !q.favorite;
-            saveBooks();
-            renderDetailQuotes(b);
+            saveBooks(); renderDetailQuotes(b);
             toast(q.favorite ? 'Citação favoritada.' : 'Citação removida dos favoritos.');
           });
         });
@@ -4578,11 +4856,8 @@
             '<div class="review-stat-card"><div class="review-stat-num" style="color:#2f6f4e;">' + right + '</div><div class="review-stat-label">Acertadas</div></div>' +
             '<div class="review-stat-card"><div class="review-stat-num">' + all.length + '</div><div class="review-stat-label">Total</div></div>';
         }
-        if (collapsed && genrePanel) {
-          genrePanel.classList.add('hidden');
-        } else {
-          renderGenreStatsTable(genrePanel);
-        }
+        if (collapsed && genrePanel) genrePanel.classList.add('hidden');
+        else renderGenreStatsTable(genrePanel);
       }
 
       function renderGenreStatsTable(panel) {
@@ -4777,6 +5052,7 @@
                         '<span><strong>' + esc(item.book.title) + '</strong>' + authorLabel + genreLabel + ' · Próx.: ' + esc(formatNextReview(item.stats.nextReviewAt)) + '</span>' +
                         '<span style="display:inline-flex;align-items:center;gap:10px;">' +
                           '<button type="button" class="heart-btn ' + (item.quote.favorite ? 'is-fav' : '') + '" data-cat-fav-b="' + esc(item.book.id) + '" data-cat-fav-q="' + esc(item.quote.id) + '" title="Favoritar citação" aria-label="Favoritar citação">' + heartIconSVG(Boolean(item.quote.favorite), 15) + '</button>' +
+                          '<button type="button" class="link-btn" data-open-quote-b="' + esc(item.book.id) + '" data-open-quote-q="' + esc(item.quote.id) + '">Abrir</button>' +
                           '<button type="button" class="link-btn" data-rev-now-b="' + esc(item.book.id) + '" data-rev-now-q="' + esc(item.quote.id) + '">Revisar agora</button>' +
                         '</span>' +
                       '</div>' +
@@ -4795,7 +5071,6 @@
           const listEl = $('combo-list-' + key);
           if (!listEl) return;
           const ft = String(filterText || '').trim().toLowerCase();
-
           let options = [];
           let currentVal = '';
           let allLabel = '';
@@ -4814,9 +5089,7 @@
             options = booksInPool.map(function (bk) { return { value: bk.id, label: bk.title }; });
           }
 
-          if (ft) {
-            options = options.filter(function (o) { return o.label.toLowerCase().includes(ft); });
-          }
+          if (ft) options = options.filter(function (o) { return o.label.toLowerCase().includes(ft); });
 
           const allBtn = '<button type="button" class="filter-combo-option ' + (!currentVal ? 'active' : '') + '" data-val="">' + esc(allLabel) + '</button>';
           const optBtns = options.length
@@ -4852,20 +5125,14 @@
               if (willOpen) {
                 pop.classList.add('open');
                 btn.setAttribute('aria-expanded', 'true');
-                if (inp) {
-                  inp.value = '';
-                  renderComboOptions(key, '');
-                  setTimeout(function () { inp.focus(); }, 0);
-                }
+                if (inp) { inp.value = ''; renderComboOptions(key, ''); setTimeout(function () { inp.focus(); }, 0); }
               }
             });
           }
 
           if (inp) {
             inp.addEventListener('click', function (e) { e.stopPropagation(); });
-            inp.addEventListener('input', function () {
-              renderComboOptions(key, inp.value);
-            });
+            inp.addEventListener('input', function () { renderComboOptions(key, inp.value); });
           }
         });
 
@@ -4902,9 +5169,37 @@
             const qObj = (bk.quotes || []).find(function (x) { return x.id === b.dataset.catFavQ; });
             if (!qObj) return;
             qObj.favorite = !qObj.favorite;
-            saveBooks();
-            renderReviewCatalog();
+            saveBooks(); renderReviewCatalog();
             toast(qObj.favorite ? 'Citação favoritada.' : 'Citação removida dos favoritos.');
+          });
+        });
+
+        el.querySelectorAll('[data-open-quote-q]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const bk = books.find(function (x) { return x.id === b.dataset.openQuoteB; });
+            if (!bk) return;
+            const qObj = (bk.quotes || []).find(function (x) { return x.id === b.dataset.openQuoteQ; });
+            if (!qObj) return;
+            quoteViewBookId = bk.id;
+            if ($('quote-view-title')) $('quote-view-title').textContent = bk.title || 'Citação';
+            if ($('quote-view-text')) $('quote-view-text').textContent = '“' + (qObj.text || '') + '”';
+            const noteEl = $('quote-view-note');
+            if (noteEl) {
+              if (qObj.note) {
+                noteEl.innerHTML = '<strong>Nota pessoal:</strong> ' + esc(qObj.note);
+                noteEl.classList.remove('hidden');
+              } else {
+                noteEl.classList.add('hidden');
+              }
+            }
+            if ($('quote-view-meta')) {
+              $('quote-view-meta').textContent = [
+                bk.author || '',
+                bk.genre || '',
+                qObj.page ? 'Pág. ' + qObj.page : ''
+              ].filter(Boolean).join(' · ');
+            }
+            openModal('quote-view-modal');
           });
         });
 
@@ -4920,7 +5215,6 @@
       }
 
       function bindEvents() {
-        // Cabeçalho
         const appearanceBtn = $('appearance-btn');
         if (appearanceBtn) appearanceBtn.addEventListener('click', openAppearanceModal);
 
@@ -4936,7 +5230,6 @@
         const sidebarBackdrop = $('sidebar-backdrop');
         if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeMobileSidebar);
 
-        // Busca global e filtro de Gêneros colado com Ordenar
         const searchInput = $('search-input');
         if (searchInput) {
           searchInput.addEventListener('input', function () {
@@ -4944,48 +5237,41 @@
             renderBooks();
           });
         }
-        const genreFilterSelect = $('genre-filter-select');
-        if (genreFilterSelect) {
-          genreFilterSelect.addEventListener('change', function (e) {
-            if (e.target.value === '__manage__') {
-              renderGenres();
-              openGenresModal();
-              return;
-            }
-            currentGenre = e.target.value || '';
-            if (currentShelf !== 'revisao') renderBooks();
+
+        const genreMultiBtn = $('genre-multi-btn');
+        const genreMultiPop = $('genre-multi-popover');
+        if (genreMultiBtn && genreMultiPop) {
+          genreMultiBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isOpen = genreMultiPop.classList.toggle('open');
+            genreMultiBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           });
         }
+
         const sortSelect = $('sort-select');
         if (sortSelect) {
           sortSelect.addEventListener('change', function (e) {
             prefs.sortBy = e.target.value;
-            savePrefs();
-            renderBooks();
+            savePrefs(); renderBooks();
           });
         }
         const gridColsSelect = $('grid-cols-select');
         if (gridColsSelect) {
           gridColsSelect.addEventListener('change', function (e) {
             prefs.gridCols = e.target.value;
-            savePrefs();
-            applyGridCols();
+            savePrefs(); applyGridCols();
           });
         }
 
-        // Fechar modais (backdrop e botões X/Cancelar)
         document.querySelectorAll('[data-close-modal]').forEach(function (backdrop) {
           backdrop.addEventListener('click', function (e) {
             if (e.target === backdrop) closeModal(backdrop.dataset.closeModal);
           });
         });
         document.querySelectorAll('[data-close-btn]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            closeModal(btn.dataset.closeBtn);
-          });
+          btn.addEventListener('click', function () { closeModal(btn.dataset.closeBtn); });
         });
 
-        // Confirmação
         const confirmOk = $('confirm-ok-btn');
         if (confirmOk) {
           confirmOk.addEventListener('click', function () {
@@ -4996,7 +5282,6 @@
           });
         }
 
-        // Modal Aparência
         if ($('theme-light-btn')) $('theme-light-btn').addEventListener('click', function () { setTheme('light'); });
         if ($('theme-dark-btn')) $('theme-dark-btn').addEventListener('click', function () { setTheme('dark'); });
         if ($('paper-sepia-btn')) $('paper-sepia-btn').addEventListener('click', function () { setPaperTone('sepia'); });
@@ -5020,32 +5305,22 @@
         if ($('gdrive-load-btn')) $('gdrive-load-btn').addEventListener('click', loadFromGoogleDrive);
         if ($('gdrive-disconnect-btn')) $('gdrive-disconnect-btn').addEventListener('click', disconnectGoogleDrive);
 
-        // Modal Gêneros
         if ($('add-genre-form')) $('add-genre-form').addEventListener('submit', addGenre);
 
-        // Modal Novo/Editar Livro
         if ($('form-status')) $('form-status').addEventListener('change', syncFormAbandonedPages);
         if ($('catalog-btn')) $('catalog-btn').addEventListener('click', searchCatalog);
         if ($('isbn-lookup-btn')) $('isbn-lookup-btn').addEventListener('click', fillFromIsbn);
         if ($('form-isbn')) {
           $('form-isbn').addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              fillFromIsbn();
-            }
+            if (e.key === 'Enter') { e.preventDefault(); fillFromIsbn(); }
           });
           $('form-isbn').addEventListener('paste', function () {
-            setTimeout(function () {
-              if (isValidIsbn(cleanIsbn($('form-isbn').value))) fillFromIsbn();
-            }, 0);
+            setTimeout(function () { if (isValidIsbn(cleanIsbn($('form-isbn').value))) fillFromIsbn(); }, 0);
           });
         }
         if ($('catalog-input')) {
           $('catalog-input').addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              searchCatalog();
-            }
+            if (e.key === 'Enter') { e.preventDefault(); searchCatalog(); }
           });
         }
         if ($('form-cover-url')) {
@@ -5058,7 +5333,6 @@
         if ($('clear-cover-btn')) $('clear-cover-btn').addEventListener('click', clearCover);
         if ($('book-form')) $('book-form').addEventListener('submit', saveBook);
 
-        // Modal Ficha do Livro
         if ($('detail-status')) {
           $('detail-status').addEventListener('change', function (e) {
             const b = books.find(function (x) { return x.id === activeBookId; });
@@ -5124,12 +5398,8 @@
               books = books.filter(function (x) { return x.id !== b.id; });
               saveBooks();
               closeModal('detail-modal');
-              if (currentShelf === 'revisao') {
-                activeFlashcard = null;
-                nextFlashcard();
-              } else {
-                renderBooks();
-              }
+              if (currentShelf === 'revisao') { activeFlashcard = null; nextFlashcard(); }
+              else renderBooks();
               toast('Livro excluído.');
             });
           });
@@ -5139,82 +5409,71 @@
             const b = books.find(function (x) { return x.id === activeBookId; });
             if (!b) return;
             b.review = $('detail-review-text').value.trim();
-            saveBooks();
-            toast('Resenha salva.');
+            saveBooks(); toast('Resenha salva.');
           });
         }
         if ($('quote-form')) $('quote-form').addEventListener('submit', saveQuote);
         if ($('quote-cancel-btn')) $('quote-cancel-btn').addEventListener('click', resetQuoteForm);
-
-        // Aba Revisão
-        document.querySelectorAll('.review-subtab').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            setReviewFilter(btn.dataset.reviewFilter);
+        if ($('quote-view-open-book-btn')) {
+          $('quote-view-open-book-btn').addEventListener('click', function () {
+            closeModal('quote-view-modal');
+            if (quoteViewBookId) openDetailModal(quoteViewBookId);
           });
+        }
+
+        document.querySelectorAll('.review-subtab').forEach(function (btn) {
+          btn.addEventListener('click', function () { setReviewFilter(btn.dataset.reviewFilter); });
         });
         if ($('open-review-catalog-btn')) {
           $('open-review-catalog-btn').addEventListener('click', function () {
-            renderReviewCatalog();
-            openModal('review-catalog-modal');
+            renderReviewCatalog(); openModal('review-catalog-modal');
           });
         }
         if ($('shuffle-flashcards-btn')) {
           $('shuffle-flashcards-btn').addEventListener('click', function () {
-            reviewFilter = 'all';
-            nextFlashcard();
-            toast('Cartões misturados!');
+            reviewFilter = 'all'; nextFlashcard(); toast('Cartões misturados!');
           });
         }
         if ($('toggle-review-summary-btn')) {
           $('toggle-review-summary-btn').addEventListener('click', function () {
             prefs.srs = normalizeSrsPrefs(prefs.srs);
             prefs.srs.summaryCollapsed = !prefs.srs.summaryCollapsed;
-            savePrefs();
-            renderReviewStats();
+            savePrefs(); renderReviewStats();
           });
         }
-        if ($('open-review-config-btn')) {
-          $('open-review-config-btn').addEventListener('click', openReviewConfigModal);
-        }
-        if ($('review-config-form')) {
-          $('review-config-form').addEventListener('submit', saveReviewConfig);
-        }
+        if ($('open-review-config-btn')) $('open-review-config-btn').addEventListener('click', openReviewConfigModal);
+        if ($('review-config-form')) $('review-config-form').addEventListener('submit', saveReviewConfig);
         if ($('reset-review-config-btn')) {
           $('reset-review-config-btn').addEventListener('click', function () {
             prefs.srs = Object.assign({}, DEFAULT_SRS, { summaryCollapsed: Boolean(prefs.srs && prefs.srs.summaryCollapsed) });
-            savePrefs();
-            openReviewConfigModal();
-            renderReviewStats();
-            renderFlashcard();
+            savePrefs(); openReviewConfigModal(); renderReviewStats(); renderFlashcard();
             toast('Intervalos restaurados.');
           });
         }
         if ($('reveal-btn')) {
           $('reveal-btn').addEventListener('click', function () {
-            flashcardRevealed = true;
-            renderFlashcard();
+            flashcardRevealed = true; renderFlashcard();
           });
         }
         if ($('grade-wrong-btn')) $('grade-wrong-btn').addEventListener('click', function () { gradeFlashcard('wrong'); });
         if ($('grade-right-btn')) $('grade-right-btn').addEventListener('click', function () { gradeFlashcard('right'); });
         if ($('skip-flashcard-btn')) $('skip-flashcard-btn').addEventListener('click', nextFlashcard);
 
-        // Tecla Esc fecha o modal mais acima
         document.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape') return;
           closeShelvesDropdown();
           closeStatusRibbonMenu();
-          const openOrder = ['confirm-modal', 'book-form-modal', 'appearance-modal', 'genres-modal', 'review-config-modal', 'review-catalog-modal', 'detail-modal'];
+          const gPop = $('genre-multi-popover');
+          if (gPop) gPop.classList.remove('open');
+          const gBtn = $('genre-multi-btn');
+          if (gBtn) gBtn.setAttribute('aria-expanded', 'false');
+          const openOrder = ['confirm-modal', 'quote-view-modal', 'book-form-modal', 'appearance-modal', 'genres-modal', 'review-config-modal', 'review-catalog-modal', 'detail-modal'];
           for (let i = 0; i < openOrder.length; i++) {
             const el = $(openOrder[i]);
-            if (el && el.classList.contains('open')) {
-              closeModal(openOrder[i]);
-              break;
-            }
+            if (el && el.classList.contains('open')) { closeModal(openOrder[i]); break; }
           }
         });
 
-        // Fecha o menu suspenso de estantes ao clicar fora
         document.addEventListener('click', function (e) {
           const rMenu = $('status-ribbon-menu');
           if (rMenu && !rMenu.contains(e.target) && !(e.target.closest && e.target.closest('[data-ribbon-book]'))) {
@@ -5223,6 +5482,13 @@
           const menu = $('shelves-dropdown-menu');
           if (menu && !menu.contains(e.target) && e.target !== $('shelves-group-btn')) {
             closeShelvesDropdown();
+          }
+          const gWrap = $('genre-multi-wrap');
+          const gPop = $('genre-multi-popover');
+          const gBtn = $('genre-multi-btn');
+          if (gWrap && gPop && !gWrap.contains(e.target)) {
+            gPop.classList.remove('open');
+            if (gBtn) gBtn.setAttribute('aria-expanded', 'false');
           }
           const catModal = $('review-catalog-modal');
           if (catModal && catModal.classList.contains('open')) {
@@ -5240,6 +5506,7 @@
         bindEvents();
         applyAppearance();
         renderBooks();
+        tryAutoConnectGoogleDrive();
       });
     })();
   </script>
