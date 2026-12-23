@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#f7f4ee" id="theme-color-meta" />
   <title>Biblioteca</title>
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239c4a32'/%3E%3Cpath d='M18 16h20a6 6 0 0 1 6 6v26a2 2 0 0 0-2-2H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4zm0 26h24v4H18a2 2 0 0 1 0-4z' fill='%23fdfbf7'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1348,6 +1349,10 @@
               <input type="number" id="form-reread-count" class="form-control" min="0" max="99" value="0" />
             </div>
           </div>
+          <div class="form-group hidden" id="form-reread-years-group">
+            <label class="form-label">Ano de cada releitura</label>
+            <div id="form-reread-years-list" class="form-row"></div>
+          </div>
           <div class="form-group">
             <label class="checkbox-label">
               <input type="checkbox" id="form-favorite" />
@@ -2506,6 +2511,12 @@
         grid.querySelectorAll('[data-fav-book]').forEach(function (btn) {
           btn.addEventListener('click', function (e) { e.stopPropagation(); toggleFavorite(btn.dataset.favBook); });
         });
+        grid.querySelectorAll('[data-ribbon-book]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleStatusRibbonMenu(btn, btn.dataset.ribbonBook);
+          });
+        });
         grid.querySelectorAll('[data-open-book]').forEach(function (card) {
           card.addEventListener('click', function () { openDetailModal(card.dataset.openBook); });
         });
@@ -2539,35 +2550,78 @@
         if (currentShelf !== 'revisao') renderBooks();
       }
 
-      function renderGenres() {
-        const label = $('genre-multi-label');
-        const pop = $('genre-multi-popover');
-        if (!label || !pop) return;
-        if (currentGenres.length === 0) label.textContent = 'Gêneros (Todos)';
-        else if (currentGenres.length === 1) label.textContent = currentGenres[0];
-        else label.textContent = 'Gêneros (' + currentGenres.length + ')';
+      const STATUS_COLORS = {
+        'quero-ler': '#c0392b',
+        'lendo': '#d4a017',
+        'lido': '#1f7a3e',
+        'relido': '#2563eb',
+        'abandonado': '#141413'
+      };
 
-        pop.innerHTML =
-          genres.map(function (g) {
-            const checked = currentGenres.includes(g) ? ' checked' : '';
-            return '<label class="genre-multi-opt"><input type="checkbox" value="' + esc(g) + '"' + checked + ' /><span>' + esc(g) + '</span></label>';
-          }).join('') +
-          (currentGenres.length ? '<button type="button" class="genre-multi-manage" id="genre-multi-clear">Limpar seleção</button>' : '') +
-          '<button type="button" class="genre-multi-manage" id="genre-multi-manage">+ Gerenciar gêneros...</button>';
+      function closeStatusRibbonMenu() {
+        const existing = $('status-ribbon-menu');
+        if (existing) existing.remove();
+      }
 
-        pop.querySelectorAll('input[type="checkbox"]').forEach(function (chk) {
-          chk.addEventListener('change', function () {
-            if (chk.checked) { if (!currentGenres.includes(chk.value)) currentGenres.push(chk.value); }
-            else currentGenres = currentGenres.filter(function (x) { return x !== chk.value; });
-            currentPage = 1;
-            renderGenres();
+      function toggleStatusRibbonMenu(anchorBtn, bookId) {
+        const existing = $('status-ribbon-menu');
+        if (existing && existing.dataset.bookId === bookId) {
+          closeStatusRibbonMenu();
+          return;
+        }
+        closeStatusRibbonMenu();
+        const b = books.find(function (x) { return x.id === bookId; });
+        if (!b) return;
+        const menu = document.createElement('div');
+        menu.id = 'status-ribbon-menu';
+        menu.className = 'status-ribbon-menu';
+        menu.dataset.bookId = bookId;
+        menu.innerHTML = Object.keys(STATUS_LABELS).map(function (st) {
+          const isCur = b.status === st;
+          return '<button type="button" class="status-ribbon-opt" data-pick-status="' + st + '" style="' + (isCur ? 'font-weight:700;background-color:var(--surface-alt);' : '') + '">' +
+            '<span class="status-ribbon-dot" style="background-color:' + (STATUS_COLORS[st] || '#6c665c') + ';"></span>' +
+            '<span>' + esc(STATUS_LABELS[st]) + '</span>' +
+          '</button>';
+        }).join('');
+        document.body.appendChild(menu);
+        const rect = anchorBtn.getBoundingClientRect();
+        menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight - 8) + 'px';
+        menu.style.left = Math.min(Math.max(8, rect.left), window.innerWidth - menu.offsetWidth - 8) + 'px';
+
+        menu.querySelectorAll('[data-pick-status]').forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            b.status = opt.dataset.pickStatus;
+            saveBooks();
+            closeStatusRibbonMenu();
             renderBooks();
+            toast('Status atualizado para ' + STATUS_LABELS[b.status] + '.');
           });
         });
-        const clearBtn = $('genre-multi-clear');
-        if (clearBtn) clearBtn.addEventListener('click', function () { currentGenres = []; currentPage = 1; renderGenres(); renderBooks(); });
-        const manageBtn = $('genre-multi-manage');
-        if (manageBtn) manageBtn.addEventListener('click', function () { pop.classList.remove('open'); $('genre-multi-btn').setAttribute('aria-expanded', 'false'); renderManageGenresList(); openModal('genres-modal'); });
+      }
+
+      function renderRereadYearInputs(count, existingYears) {
+        const group = $('form-reread-years-group');
+        const list = $('form-reread-years-list');
+        if (!group || !list) return;
+        const n = Math.max(0, Math.min(99, Number(count) || 0));
+        if (n === 0) {
+          group.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+        const years = Array.isArray(existingYears) ? existingYears : [];
+        const currentVals = Array.from(list.querySelectorAll('input[data-reread-idx]')).map(function (inp) { return inp.value; });
+        let html = '';
+        for (let i = 0; i < n; i++) {
+          const val = existingYears ? (years[i] || '') : (currentVals[i] || '');
+          html += '<div>' +
+            '<label class="form-label" style="font-size:0.7rem;text-transform:none;letter-spacing:0;margin-bottom:4px;">' + (i + 1) + 'ª releitura</label>' +
+            '<input type="number" class="form-control" data-reread-idx="' + i + '" min="1900" max="2999" placeholder="Ex.: 2026" value="' + esc(val) + '" />' +
+          '</div>';
+        }
+        list.innerHTML = html;
+        group.classList.remove('hidden');
       }
 
       function renderManageGenresList() {
@@ -2583,6 +2637,61 @@
             saveGenres(); renderGenres(); renderManageGenresList();
           });
         });
+      }
+
+      function renderGenres() {
+        const pop = $('genre-multi-popover');
+        const label = $('genre-multi-label');
+        if (!pop || !label) return;
+
+        // Remove selected genres that no longer exist
+        currentGenres = currentGenres.filter(function (g) { return genres.includes(g); });
+
+        if (currentGenres.length === 0) {
+          label.textContent = 'Gêneros (Todos)';
+        } else if (currentGenres.length === 1) {
+          label.textContent = currentGenres[0];
+        } else {
+          label.textContent = 'Gêneros (' + currentGenres.length + ')';
+        }
+
+        const hiddenGenres = Array.isArray(prefs.hiddenGenres) ? prefs.hiddenGenres : [];
+        const visibleGenres = genres.filter(function (g) { return !hiddenGenres.includes(g); });
+
+        pop.innerHTML =
+          visibleGenres.map(function (g) {
+            const checked = currentGenres.includes(g);
+            return '<label class="genre-multi-opt">' +
+              '<input type="checkbox" value="' + esc(g) + '"' + (checked ? ' checked' : '') + ' />' +
+              '<span>' + esc(g) + '</span>' +
+            '</label>';
+          }).join('') +
+          '<button type="button" class="genre-multi-manage" id="open-genres-modal-btn">Gerenciar gêneros...</button>';
+
+        pop.querySelectorAll('input[type="checkbox"]').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            const val = chk.value;
+            if (chk.checked) {
+              if (!currentGenres.includes(val)) currentGenres.push(val);
+            } else {
+              currentGenres = currentGenres.filter(function (x) { return x !== val; });
+            }
+            currentPage = 1;
+            renderGenres();
+            renderBooks();
+          });
+        });
+
+        const manageBtn = $('open-genres-modal-btn');
+        if (manageBtn) {
+          manageBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            pop.classList.remove('open');
+            if ($('genre-multi-btn')) $('genre-multi-btn').setAttribute('aria-expanded', 'false');
+            renderManageGenresList();
+            openModal('genres-modal');
+          });
+        }
       }
 
       function fillGenreSelect(selectId, val) {
@@ -2859,6 +2968,7 @@
         $('form-pages').value = book && book.pages ? book.pages : '';
         $('form-read-year').value = book && book.readYear ? book.readYear : '';
         $('form-reread-count').value = book && book.rereadCount ? book.rereadCount : 0;
+        renderRereadYearInputs(book && book.rereadCount ? book.rereadCount : 0, book && Array.isArray(book.rereadYears) ? book.rereadYears : []);
         $('form-favorite').checked = Boolean(book && book.favorite);
         $('form-review').value = book ? (book.review || '') : '';
         formCoverData = book ? (book.cover || '') : '';
@@ -2882,6 +2992,7 @@
           year: yearFrom($('form-year').value),
           readYear: Number($('form-read-year').value) || 0,
           rereadCount: Math.max(0, Number($('form-reread-count').value) || 0),
+          rereadYears: Array.from(document.querySelectorAll('#form-reread-years-list input[data-reread-idx]')).map(function (inp) { return Number(inp.value) || 0; }),
           favorite: $('form-favorite').checked,
           review: $('form-review').value.trim(),
           cover: formCoverData
@@ -3323,6 +3434,7 @@
         });
 
         $('form-status').addEventListener('change', function () { $('form-pages-read-group').classList.toggle('hidden', this.value !== 'abandonado'); });
+        $('form-reread-count').addEventListener('input', function () { renderRereadYearInputs(this.value, null); });
         $('form-cover-url').addEventListener('input', function () { formCoverData = this.value.trim(); $('form-cover-preview').innerHTML = formCoverData ? '<img src="' + esc(formCoverData) + '" alt="Prévia" />' : 'Sem capa'; });
         $('clear-cover-btn').addEventListener('click', function () { formCoverData = ''; $('form-cover-url').value = ''; $('form-cover-preview').innerHTML = 'Sem capa'; });
         $('book-form').addEventListener('submit', saveBook);
@@ -3367,6 +3479,8 @@
         });
 
         document.addEventListener('click', function (e) {
+          const rMenu = $('status-ribbon-menu');
+          if (rMenu && !rMenu.contains(e.target) && !e.target.closest('[data-ribbon-book]')) closeStatusRibbonMenu();
           const menu = $('shelves-dropdown-menu');
           if (menu && !menu.contains(e.target) && e.target !== $('shelves-group-btn')) closeShelvesDropdown();
           const cMenu = $('cloud-sync-menu');
