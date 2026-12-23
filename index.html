@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f7f4ee" id="theme-color-meta" />
   <title>Biblioteca</title>
 
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239c4a32'/%3E%3Cpath d='M18 16h20a6 6 0 0 1 6 6v26a2 2 0 0 0-2-2H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4zm0 26h24v4H18a2 2 0 0 1 0-4z' fill='%23fdfbf7'/%3E%3C/svg%3E" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
@@ -664,6 +666,56 @@
     .retro-bar-label { font-size: 0.72rem; color: var(--text-muted); text-align: center; word-break: break-word; line-height: 1.2; min-height: 2.4em; }
 
     .retro-year-body { display: flex; flex-direction: column; gap: 12px; }
+    .retro-skoob-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .retro-skoob-grid { grid-template-columns: 1fr; }
+    }
+    .retro-skoob-box {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .retro-skoob-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .retro-skoob-row + .retro-skoob-row {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .retro-skoob-k {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: block;
+    }
+    .retro-skoob-v {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .retro-skoob-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .retro-stats-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .retro-filters-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; }
     .retro-stat-pill {
@@ -674,6 +726,23 @@
       border-left: 3px solid var(--accent);
       font-size: 0.8rem;
       color: var(--text);
+    }
+    @media (max-width: 640px) {
+      .toolbar { gap: 8px; }
+      .toolbar-left, .toolbar-right {
+        flex: 1 1 100%;
+        min-width: 0;
+        justify-content: flex-start;
+      }
+      .search-box { max-width: 100%; flex: 1 1 100%; }
+      .books-grid.cols-3,
+      .books-grid.cols-4,
+      .books-grid.cols-5,
+      .books-grid.cols-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .retro-chart-card { padding: 14px 12px; }
+      .flashcard { padding: 28px 18px; }
     }
     .retro-stat-btn {
       display: inline-flex; align-items: center; gap: 6px;
@@ -1510,8 +1579,7 @@
       }
 
       function getFirstPubYear(b) {
-        const f = Number(b && b.firstPublishedYear) || 0;
-        return f !== 0 ? f : (Number(b && b.year) || 0);
+        return Number(b && b.firstPublishedYear) || 0;
       }
 
       function buildInitialBooks() {
@@ -2351,11 +2419,11 @@
         else if (isRetro) renderRetroSection();
         else renderBooks();
       }
-
-      function buildPaginationControlsHTML(curPage, totalPages, attrName) {
+      function buildPaginationControlsHTML(curPage, totalPages, attrName, maxVisibleOpt) {
         if (totalPages <= 1) return '';
-        const maxVisible = 3;
-        let startPage = Math.max(1, curPage - 1);
+        const maxVisible = Number(maxVisibleOpt) || 3;
+        const half = Math.floor(maxVisible / 2);
+        let startPage = Math.max(1, curPage - half);
         let endPage = Math.min(totalPages, startPage + maxVisible - 1);
         if (endPage - startPage + 1 < maxVisible) startPage = Math.max(1, endPage - maxVisible + 1);
         let btns = '<button type="button" class="page-btn" ' + attrName + '="' + (curPage - 1) + '" ' + (curPage === 1 ? 'disabled' : '') + ' aria-label="Anterior">‹</button>';
@@ -2699,8 +2767,8 @@
         const maxVal = keys.reduce(function (m, k) { return Math.max(m, buckets[k] || 0); }, 1);
         card.innerHTML =
           '<div class="retro-chart-head"><h3 style="font-family:var(--font-serif);font-size:1.1rem;font-weight:600;margin:0;">Distribuição de Leituras</h3><div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-            '<select id="retro-chart-year-select" class="toolbar-select"><option value="global"' + (retroChartYear === 'global' ? ' selected' : '') + '>Global</option>' + yearsList.map(function (y) { return '<option value="' + esc(y) + '"' + (retroChartYear === y ? ' selected' : '') + '>' + esc(y) + '</option>'; }).join('') + '</select>' +
-            '<select id="retro-chart-metric-select" class="toolbar-select"><option value="firstPub"' + (retroChartMetric === 'firstPub' ? ' selected' : '') + '>1ª publicação</option><option value="genre"' + (retroChartMetric === 'genre' ? ' selected' : '') + '>Gênero</option><option value="pages"' + (retroChartMetric === 'pages' ? ' selected' : '') + '>Páginas lidas</option></select>' +
+            '<div class="select-chevron-wrap"><select id="retro-chart-year-select" class="toolbar-select"><option value="global"' + (retroChartYear === 'global' ? ' selected' : '') + '>Global</option>' + yearsList.map(function (y) { return '<option value="' + esc(y) + '"' + (retroChartYear === y ? ' selected' : '') + '>' + esc(y) + '</option>'; }).join('') + '</select><span class="dropdown-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>' +
+            '<div class="select-chevron-wrap"><select id="retro-chart-metric-select" class="toolbar-select"><option value="firstPub"' + (retroChartMetric === 'firstPub' ? ' selected' : '') + '>1ª publicação</option><option value="genre"' + (retroChartMetric === 'genre' ? ' selected' : '') + '>Gênero</option><option value="pages"' + (retroChartMetric === 'pages' ? ' selected' : '') + '>Páginas lidas</option></select><span class="dropdown-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>' +
           '</div></div>' +
           (keys.length ? '<div class="retro-chart-bars">' + keys.map(function (k) { const v = buckets[k] || 0; return '<div class="retro-bar-col"><span class="retro-bar-val">' + v + '</span><div class="retro-bar-fill" style="height:' + Math.round((v / maxVal) * 140) + 'px;"></div><span class="retro-bar-label">' + esc(k) + '</span></div>'; }).join('') + '</div>' : '<p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Sem dados.</p>');
         const ySel = $('retro-chart-year-select'); if (ySel) ySel.addEventListener('change', function () { retroChartYear = ySel.value; renderRetroChart(yearsList); });
@@ -2741,11 +2809,15 @@
           return (
             '<div class="retro-year-card ' + (isOpen ? '' : 'is-collapsed') + '">' +
               '<div class="retro-year-head" data-toggle-retro-year="' + esc(y) + '"><h3 class="retro-year-title">' + esc(g.year) + '</h3><span style="font-size:0.86rem;font-weight:600;color:var(--accent);">' + g.books.length + ' livro(s) · ' + g.pages.toLocaleString('pt-BR') + ' páginas</span></div>' +
-              (isOpen ? '<div class="retro-year-body"><div class="retro-stats-row">' +
-                (largest ? '<span class="retro-stat-pill">Maior: <strong>' + esc(largest.title) + '</strong> (' + largest.pages + ' pág.)</span>' : '') +
-                (smallest ? '<span class="retro-stat-pill">Menor: <strong>' + esc(smallest.title) + '</strong> (' + smallest.pages + ' pág.)</span>' : '') +
-                (oldest ? '<span class="retro-stat-pill">Mais antigo: <strong>' + esc(oldest.title) + '</strong> (' + formatYearDisplay(getFirstPubYear(oldest)) + ')</span>' : '') +
-                (newest ? '<span class="retro-stat-pill">Mais novo: <strong>' + esc(newest.title) + '</strong> (' + formatYearDisplay(getFirstPubYear(newest)) + ')</span>' : '') +
+              (isOpen ? '<div class="retro-year-body"><div class="retro-skoob-grid">' +
+                ((largest || smallest) ? '<div class="retro-skoob-box">' +
+                  (largest ? '<div class="retro-skoob-row"><div style="min-width:0;"><span class="retro-skoob-k">Maior livro</span><div class="retro-skoob-v">' + esc(largest.title) + '</div></div><span class="retro-skoob-meta">' + largest.pages + ' pág.</span></div>' : '') +
+                  (smallest ? '<div class="retro-skoob-row"><div style="min-width:0;"><span class="retro-skoob-k">Menor livro</span><div class="retro-skoob-v">' + esc(smallest.title) + '</div></div><span class="retro-skoob-meta">' + smallest.pages + ' pág.</span></div>' : '') +
+                '</div>' : '') +
+                ((oldest || newest) ? '<div class="retro-skoob-box">' +
+                  (oldest ? '<div class="retro-skoob-row"><div style="min-width:0;"><span class="retro-skoob-k">Mais antigo</span><div class="retro-skoob-v">' + esc(oldest.title) + '</div></div><span class="retro-skoob-meta">' + formatYearDisplay(getFirstPubYear(oldest)) + '</span></div>' : '') +
+                  (newest ? '<div class="retro-skoob-row"><div style="min-width:0;"><span class="retro-skoob-k">Mais recente</span><div class="retro-skoob-v">' + esc(newest.title) + '</div></div><span class="retro-skoob-meta">' + formatYearDisplay(getFirstPubYear(newest)) + '</span></div>' : '') +
+                '</div>' : '') +
               '</div><div class="retro-filters-row">' +
                 '<button type="button" class="retro-stat-btn ' + (f.fav ? 'active' : '') + '" data-retro-fav="' + esc(y) + '">' + heartIconSVG(true, 13) + ' ' + g.books.filter(function (b) { return b.favorite; }).length + ' Favoritos</button>' +
                 '<button type="button" class="retro-stat-btn ' + (f.reread ? 'active' : '') + '" data-retro-reread="' + esc(y) + '">' + g.books.filter(function (b) { return b.status === 'relido' || Number(b.rereadCount) > 0; }).length + ' Releituras</button>' +
@@ -2911,7 +2983,7 @@
         const totalPages = Math.max(1, Math.ceil(filtered.length / QUOTES_PER_PAGE));
         if (reviewCatalogPage > totalPages) reviewCatalogPage = totalPages;
         const pageItems = filtered.slice((reviewCatalogPage - 1) * QUOTES_PER_PAGE, reviewCatalogPage * QUOTES_PER_PAGE);
-        const pagHTML = buildPaginationControlsHTML(reviewCatalogPage, totalPages, 'data-cat-page');
+        const pagHTML = buildPaginationControlsHTML(reviewCatalogPage, totalPages, 'data-cat-page', 5);
 
         el.innerHTML =
           '<div class="review-catalog-head"><h3 class="review-catalog-title">Citações (' + filtered.length + ')</h3></div>' +
@@ -3137,6 +3209,38 @@
       }
 
       function bindEvents() {
+        if ($('search-input')) {
+          $('search-input').addEventListener('input', function () {
+            searchQuery = this.value.trim().toLowerCase();
+            currentPage = 1;
+            renderBooks();
+          });
+        }
+        if ($('genre-multi-btn')) {
+          $('genre-multi-btn').addEventListener('click', function (e) {
+            e.stopPropagation();
+            const pop = $('genre-multi-popover');
+            if (!pop) return;
+            const willOpen = !pop.classList.contains('open');
+            pop.classList.toggle('open', willOpen);
+            this.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        }
+        if ($('sort-select')) {
+          $('sort-select').addEventListener('change', function () {
+            prefs.sortBy = this.value;
+            currentPage = 1;
+            savePrefs();
+            renderBooks();
+          });
+        }
+        if ($('grid-cols-select')) {
+          $('grid-cols-select').addEventListener('change', function () {
+            prefs.gridCols = this.value;
+            savePrefs();
+            applyGridCols();
+          });
+        }
         if ($('cloud-sync-btn')) {
           $('cloud-sync-btn').addEventListener('click', function (e) {
             e.stopPropagation();
