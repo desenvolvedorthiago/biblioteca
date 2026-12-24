@@ -1537,6 +1537,29 @@
     </div>
   </div>
 
+  <!-- Modal: Escanear Código de Barras (ISBN) -->
+  <div class="modal-backdrop" id="barcode-scanner-modal" data-close-modal="barcode-scanner-modal">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2>Escanear código de barras</h2>
+        <button type="button" class="btn btn-icon" id="close-scanner-btn" aria-label="Fechar câmera">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="scanner-viewport" id="scanner-viewport">
+          <video id="scanner-video" playsinline muted autoplay></video>
+          <div class="scanner-guide"></div>
+        </div>
+        <div id="scanner-reader" class="hidden"></div>
+        <p id="scanner-status" style="margin:10px 0 0; font-size:0.84rem; color:var(--text-muted); text-align:center;">
+          Aponte a câmera para o código de barras do livro.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancel-scanner-btn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
