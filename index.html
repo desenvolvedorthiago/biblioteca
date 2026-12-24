@@ -1127,6 +1127,7 @@
           </div>
           <button type="button" class="btn btn-sm" id="toggle-review-summary-btn">Ocultar resumo</button>
         </div>
+        <div class="review-stats-strip" id="review-stats-strip"></div>
         <div class="flashcard" id="flashcard-box"></div>
         <div class="flashcard-actions" id="flashcard-actions">
           <button type="button" class="btn btn-primary" id="reveal-btn">Revelar</button>
@@ -1368,22 +1369,22 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="form-publisher">Editora</label>
-              <input type="text" id="form-publisher" class="form-control" />
+              <label class="form-label" for="form-publisher">Editora *</label>
+              <input type="text" id="form-publisher" class="form-control" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="form-first-year">Ano da 1ª publicação (use a.C. se quiser)</label>
-              <input type="text" id="form-first-year" class="form-control" placeholder="Ex.: 1899 ou 380 a.C." />
+              <label class="form-label" for="form-first-year">Ano da 1ª publicação * (use a.C. se quiser)</label>
+              <input type="text" id="form-first-year" class="form-control" placeholder="Ex.: 1899 ou 380 a.C." required />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="form-year">Ano da edição que li</label>
-              <input type="text" id="form-year" class="form-control" placeholder="Ex.: 2022 ou 380 a.C." />
+              <label class="form-label" for="form-year">Ano dessa edição *</label>
+              <input type="text" id="form-year" class="form-control" placeholder="Ex.: 2022 ou 380 a.C." required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="form-pages">Páginas</label>
-              <input type="number" id="form-pages" class="form-control" min="0" />
+              <label class="form-label" for="form-pages">Páginas *</label>
+              <input type="number" id="form-pages" class="form-control" min="1" required />
             </div>
           </div>
           <div class="form-row">
@@ -1737,7 +1738,8 @@
         lastGDriveBackupAt: 0,
         hasUnsavedChanges: false,
         reviewWrongDays: 7,
-        reviewRightDays: 14
+        reviewRightDays: 14,
+        reviewSummaryHidden: false
       };
 
       let currentShelf = 'todos';
@@ -1795,10 +1797,6 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
       }
-
-      function saveBooks() { try { localStorage.setItem(STORE_BOOKS, JSON.stringify(books)); } catch (e) {} }
-      function saveGenres() { try { localStorage.setItem(STORE_GENRES, JSON.stringify(genres)); } catch (e) {} }
-      function savePrefs() { try { localStorage.setItem(STORE_PREFS, JSON.stringify(prefs)); } catch (e) {} }
 
       function loadAll() {
         try {
@@ -2218,7 +2216,6 @@
           if (!cover && img) cover = img.replace(/^http:\/\//, 'https://');
         }
 
-        // Usa a maior contagem de páginas válida entre as 3 fontes para evitar números incompletos/zero
         if (pageCandidates.length) pages = Math.max.apply(null, pageCandidates);
 
         if (!title && !author) {
@@ -2346,7 +2343,6 @@
         if (readerDiv) readerDiv.classList.add('hidden');
         if (statusEl) statusEl.textContent = 'Abrindo câmera...';
 
-        // Caminho 1: API nativa BarcodeDetector (rápida e leve no Android/Chrome)
         if ('BarcodeDetector' in window) {
           try {
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -2396,7 +2392,6 @@
           }
         }
 
-        // Caminho 2 (fallback para iOS/Safari/Firefox): html5-qrcode
         try {
           if (statusEl) statusEl.textContent = 'Carregando leitor de código de barras...';
           await loadHtml5QrScript();
@@ -2424,54 +2419,180 @@
         const q = String($('catalog-input') ? $('catalog-input').value : '').trim();
         const msg = $('catalog-msg'), box = $('catalog-results');
         if (!q || !msg || !box) return;
-        msg.textContent = 'Buscando em Google Books e OpenLibrary...';
+        msg.textContent = 'Buscando em Google Books (PT/Geral), OpenLibrary e CrossRef...';
         msg.classList.remove('hidden');
         box.classList.add('hidden');
 
+        const normalizeText = function (str) {
+          return String(str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        };
+
+        const cleanPublisher = function (p) {
+          return String(p || '')
+            .replace(/\b(S\.?A\.?|Ltda\.?|Editora\s+S\.?A\.?)\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/[,;:\-]+$/, '')
+            .trim();
+        };
+
+        const qNorm = normalizeText(q);
+        const qTokens = qNorm.split(' ').filter(function (t) { return t.length > 1; });
+
+        const scoreItem = function (item) {
+          const tNorm = normalizeText(item.title);
+          const aNorm = normalizeText(item.author);
+          let score = 0;
+
+          if (tNorm === qNorm) score += 120;
+          else if (tNorm.startsWith(qNorm)) score += 70;
+          else if (tNorm.includes(qNorm)) score += 45;
+
+          if (aNorm.includes(qNorm)) score += 30;
+
+          qTokens.forEach(function (tok) {
+            if (tNorm.includes(tok)) score += 12;
+            if (aNorm.includes(tok)) score += 8;
+          });
+
+          if (item.lang === 'pt' || item.lang === 'pt-BR' || item.lang === 'por') score += 28;
+          if (item.cover) score += 15;
+          if (item.pages > 0) score += 8;
+          if (item.publisher) score += 5;
+          if (item.source === 'Google Books PT') score += 10;
+
+          return score;
+        };
+
         try {
           const gKey = prefs.gbooksApiKey ? '&key=' + encodeURIComponent(prefs.gbooksApiKey) : '';
+          const olFields = 'title,author_name,number_of_pages_median,publisher,first_publish_year,cover_i,language,isbn';
+
           const sources = await Promise.allSettled([
-            fetchJson('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=6' + gKey),
-            fetchJson('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=6')
+            fetchJson('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&langRestrict=pt&printType=books&maxResults=12' + gKey),
+            fetchJson('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&printType=books&maxResults=10' + gKey),
+            fetchJson('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=12&fields=' + olFields),
+            fetchJson('https://api.crossref.org/works?query.bibliographic=' + encodeURIComponent(q) + '&filter=type:book&rows=6')
           ]);
 
           const results = [];
+
+          // 1. Google Books (prioridade Português)
           if (sources[0].status === 'fulfilled' && sources[0].value && Array.isArray(sources[0].value.items)) {
             sources[0].value.items.forEach(function (it) {
               const v = it.volumeInfo || {};
               if (!v.title) return;
+              const isbnObj = Array.isArray(v.industryIdentifiers)
+                ? (v.industryIdentifiers.find(function (x) { return x.type === 'ISBN_13'; }) || v.industryIdentifiers[0])
+                : null;
               results.push({
                 title: v.title || '',
                 author: Array.isArray(v.authors) ? v.authors.join(', ') : '',
                 pages: Number(v.pageCount) || 0,
-                publisher: v.publisher || '',
+                publisher: cleanPublisher(v.publisher),
                 year: v.publishedDate ? String(v.publishedDate).slice(0, 4) : '',
-                cover: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail) || '').replace(/^http:\/\//, 'https://')
+                cover: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail) || '').replace(/^http:\/\//, 'https://'),
+                isbn: isbnObj ? isbnObj.identifier : '',
+                lang: v.language || 'pt',
+                source: 'Google Books PT'
               });
             });
           }
 
-          if (sources[1].status === 'fulfilled' && sources[1].value && Array.isArray(sources[1].value.docs)) {
-            sources[1].value.docs.forEach(function (d) {
+          // 2. Google Books (Geral)
+          if (sources[1].status === 'fulfilled' && sources[1].value && Array.isArray(sources[1].value.items)) {
+            sources[1].value.items.forEach(function (it) {
+              const v = it.volumeInfo || {};
+              if (!v.title) return;
+              const isbnObj = Array.isArray(v.industryIdentifiers)
+                ? (v.industryIdentifiers.find(function (x) { return x.type === 'ISBN_13'; }) || v.industryIdentifiers[0])
+                : null;
+              results.push({
+                title: v.title || '',
+                author: Array.isArray(v.authors) ? v.authors.join(', ') : '',
+                pages: Number(v.pageCount) || 0,
+                publisher: cleanPublisher(v.publisher),
+                year: v.publishedDate ? String(v.publishedDate).slice(0, 4) : '',
+                cover: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail) || '').replace(/^http:\/\//, 'https://'),
+                isbn: isbnObj ? isbnObj.identifier : '',
+                lang: v.language || '',
+                source: 'Google Books'
+              });
+            });
+          }
+
+          // 3. OpenLibrary
+          if (sources[2].status === 'fulfilled' && sources[2].value && Array.isArray(sources[2].value.docs)) {
+            sources[2].value.docs.forEach(function (d) {
               if (!d.title) return;
+              const langs = Array.isArray(d.language) ? d.language : [];
               results.push({
                 title: d.title || '',
                 author: Array.isArray(d.author_name) ? d.author_name.slice(0, 3).join(', ') : '',
                 pages: Number(d.number_of_pages_median) || 0,
-                publisher: Array.isArray(d.publisher) && d.publisher[0] ? d.publisher[0] : '',
+                publisher: Array.isArray(d.publisher) && d.publisher[0] ? cleanPublisher(d.publisher[0]) : '',
                 year: d.first_publish_year ? String(d.first_publish_year) : '',
-                cover: d.cover_i ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg' : ''
+                cover: d.cover_i ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg' : '',
+                isbn: Array.isArray(d.isbn) && d.isbn[0] ? d.isbn[0] : '',
+                lang: langs.includes('por') ? 'por' : (langs[0] || ''),
+                source: 'OpenLibrary'
               });
             });
           }
 
-          const seen = {};
-          catalogCache = results.filter(function (c) {
-            const key = (c.title + '|' + c.author).toLowerCase();
-            if (seen[key]) return false;
-            seen[key] = true;
-            return true;
-          }).slice(0, 8);
+          // 4. CrossRef (livros e obras acadêmicas/clássicas com ISBN)
+          if (sources[3].status === 'fulfilled' && sources[3].value && sources[3].value.message && Array.isArray(sources[3].value.message.items)) {
+            sources[3].value.message.items.forEach(function (cr) {
+              const title = Array.isArray(cr.title) ? cr.title[0] : '';
+              if (!title) return;
+              const authors = Array.isArray(cr.author)
+                ? cr.author.map(function (a) { return [a.given, a.family].filter(Boolean).join(' '); }).filter(Boolean).slice(0, 3).join(', ')
+                : '';
+              const issuedYear = cr.issued && cr.issued['date-parts'] && cr.issued['date-parts'][0] ? String(cr.issued['date-parts'][0][0] || '') : '';
+              results.push({
+                title: title,
+                author: authors,
+                pages: 0,
+                publisher: cleanPublisher(cr.publisher),
+                year: issuedYear,
+                cover: '',
+                isbn: Array.isArray(cr.ISBN) && cr.ISBN[0] ? cr.ISBN[0] : '',
+                lang: cr.language || '',
+                source: 'CrossRef'
+              });
+            });
+          }
+
+          // Mesclar duplicatas preservando os dados mais completos (capa, páginas, editora, ISBN)
+          const mergedMap = {};
+          results.forEach(function (c) {
+            const key = normalizeText(c.title) + '|' + normalizeText(c.author).split(' ')[0];
+            if (!mergedMap[key]) {
+              mergedMap[key] = Object.assign({}, c);
+            } else {
+              const cur = mergedMap[key];
+              if (!cur.cover && c.cover) cur.cover = c.cover;
+              if ((!cur.pages || cur.pages < c.pages) && c.pages) cur.pages = c.pages;
+              if (!cur.publisher && c.publisher) cur.publisher = c.publisher;
+              if (!cur.year && c.year) cur.year = c.year;
+              if (!cur.isbn && c.isbn) cur.isbn = c.isbn;
+              if (cur.lang !== 'pt' && cur.lang !== 'por' && (c.lang === 'pt' || c.lang === 'por')) cur.lang = c.lang;
+            }
+          });
+
+          catalogCache = Object.keys(mergedMap)
+            .map(function (k) {
+              const item = mergedMap[k];
+              item._score = scoreItem(item);
+              return item;
+            })
+            .sort(function (a, b) { return b._score - a._score; })
+            .slice(0, 15);
 
           if (!catalogCache.length) {
             msg.textContent = 'Nenhum resultado encontrado.';
@@ -2479,20 +2600,28 @@
           }
           msg.classList.add('hidden');
           box.innerHTML = catalogCache.map(function (c, i) {
+            const metaParts = [c.author || 'Autor não informado'];
+            if (c.publisher) metaParts.push(c.publisher);
+            if (c.year) metaParts.push(c.year);
+            if (c.pages) metaParts.push(c.pages + ' pág.');
             return '<button type="button" class="catalog-item" data-cat-idx="' + i + '">' +
-              (c.cover ? '<img class="catalog-thumb" src="' + esc(c.cover) + '" alt="" onerror="this.style.display=\'none\'" />' : '<span class="catalog-thumb"></span>') +
-              '<div><strong>' + esc(c.title) + '</strong><span class="catalog-meta">' + esc(c.author || 'Autor não informado') + (c.year ? ' · ' + esc(c.year) : '') + '</span></div></button>';
+              (c.cover ? '<img class="catalog-thumb" src="' + esc(c.cover) + '" alt="" onerror="this.hidden=true" />' : '<span class="catalog-thumb"></span>') +
+              '<div style="min-width:0;"><strong>' + esc(c.title) + '</strong><span class="catalog-meta">' + esc(metaParts.join(' · ')) + '</span></div></button>';
           }).join('');
           box.classList.remove('hidden');
           box.querySelectorAll('[data-cat-idx]').forEach(function (btn) {
             btn.addEventListener('click', function () {
               const c = catalogCache[Number(btn.dataset.catIdx)];
               if (!c) return;
+              if (c.isbn && $('form-isbn') && !$('form-isbn').value) $('form-isbn').value = c.isbn;
               if (c.title) $('form-title').value = c.title;
               if (c.author) $('form-author').value = c.author;
               if (c.pages) $('form-pages').value = c.pages;
               if (c.publisher) $('form-publisher').value = c.publisher;
-              if (c.year) $('form-first-year').value = c.year;
+              if (c.year) {
+                if (!$('form-first-year').value) $('form-first-year').value = c.year;
+                if (!$('form-year').value) $('form-year').value = c.year;
+              }
               if (c.cover) {
                 formCoverData = c.cover;
                 $('form-cover-url').value = c.cover;
@@ -2781,7 +2910,6 @@
         const label = $('genre-multi-label');
         if (!pop || !label) return;
 
-        // Remove selected genres that no longer exist
         currentGenres = currentGenres.filter(function (g) { return genres.includes(g); });
 
         if (currentGenres.length === 0) {
@@ -3000,7 +3128,6 @@
             return o.indexOf(a) - o.indexOf(b);
           }
           if (retroChartMetric === 'firstPub') {
-            const romanOrder = ['a.C.', 'Séc. I', 'Séc. II', 'Séc. III', 'Séc. IV', 'Séc. V', 'Séc. VI', 'Séc. VII', 'Séc. VIII', 'Séc. IX', 'Séc. X', 'Séc. XI', 'Séc. XII', 'Séc. XIII', 'Séc. XIV', 'Séc. XV', 'Séc. XVI', 'Séc. XVII', 'Séc. XVIII', 'Séc. XIX', 'Séc. XX', 'XXI'];
             if (a === 'a.C.') return -1;
             if (b === 'a.C.') return 1;
             const rMap = { I:1, II:2, III:3, IV:4, V:5, VI:6, VII:7, VIII:8, IX:9, X:10, XI:11, XII:12, XIII:13, XIV:14, XV:15, XVI:16, XVII:17, XVIII:18, XIX:19, XX:20, XXI:21 };
@@ -3090,6 +3217,15 @@
         el.querySelectorAll('[data-open-retro-book]').forEach(function (btn) { btn.addEventListener('click', function () { openDetailModal(btn.dataset.openRetroBook); }); });
       }
 
+      function updateReadYearFieldState() {
+        const status = $('form-status') ? $('form-status').value : 'quero-ler';
+        const readYearInput = $('form-read-year');
+        if (!readYearInput) return;
+        const canSetReadYear = ['lido', 'relido', 'abandonado'].includes(status);
+        readYearInput.disabled = !canSetReadYear;
+        if (!canSetReadYear) readYearInput.value = '';
+      }
+
       function openBookForm(book) {
         fillGenreSelect('form-genre', book ? book.genre : '');
         $('book-form-title').textContent = book ? 'Editar livro' : 'Novo livro';
@@ -3104,6 +3240,7 @@
         $('form-year').value = book && book.year ? formatYearDisplay(book.year) : '';
         $('form-pages').value = book && book.pages ? book.pages : '';
         $('form-read-year').value = book && book.readYear ? book.readYear : '';
+        updateReadYearFieldState();
         $('form-reread-count').value = book && book.rereadCount ? book.rereadCount : 0;
         renderRereadYearInputs(book && book.rereadCount ? book.rereadCount : 0, book && Array.isArray(book.rereadYears) ? book.rereadYears : []);
         $('form-favorite').checked = Boolean(book && book.favorite);
@@ -3116,18 +3253,29 @@
 
       function saveBook(e) {
         e.preventDefault();
+        const publisher = $('form-publisher').value.trim();
+        const firstYear = yearFrom($('form-first-year').value);
+        const editionYear = yearFrom($('form-year').value);
+        const pages = Number($('form-pages').value) || 0;
+        if (!publisher) { toast('Informe o nome da editora.'); $('form-publisher').focus(); return; }
+        if (!firstYear) { toast('Informe o ano da 1ª publicação.'); $('form-first-year').focus(); return; }
+        if (!editionYear) { toast('Informe o ano dessa edição.'); $('form-year').focus(); return; }
+        if (pages <= 0) { toast('Informe um número de páginas válido.'); $('form-pages').focus(); return; }
+
         const id = $('form-book-id').value;
+        const status = $('form-status').value;
+        const canSetReadYear = ['lido', 'relido', 'abandonado'].includes(status);
         const data = {
           title: $('form-title').value.trim(),
           author: $('form-author').value.trim(),
-          status: $('form-status').value,
+          status: status,
           genre: $('form-genre').value,
-          pages: Number($('form-pages').value) || 0,
-          pagesRead: $('form-status').value === 'abandonado' ? Math.max(0, Number($('form-pages-read').value) || 0) : 0,
-          publisher: $('form-publisher').value.trim(),
-          firstPublishedYear: yearFrom($('form-first-year').value),
-          year: yearFrom($('form-year').value),
-          readYear: Number($('form-read-year').value) || 0,
+          pages: pages,
+          pagesRead: status === 'abandonado' ? Math.max(0, Number($('form-pages-read').value) || 0) : 0,
+          publisher: publisher,
+          firstPublishedYear: firstYear,
+          year: editionYear,
+          readYear: canSetReadYear ? (Number($('form-read-year').value) || 0) : 0,
           rereadCount: Math.max(0, Number($('form-reread-count').value) || 0),
           rereadYears: Array.from(document.querySelectorAll('#form-reread-years-list input[data-reread-idx]')).map(function (inp) { return Number(inp.value) || 0; }),
           favorite: $('form-favorite').checked,
@@ -3235,6 +3383,36 @@
         if ($('grade-right-btn')) $('grade-right-btn').textContent = 'Acertei (' + previewRight + 'd)';
       }
 
+      function renderReviewSummary() {
+        const strip = $('review-stats-strip');
+        const toggleBtn = $('toggle-review-summary-btn');
+        const isHidden = Boolean(prefs.reviewSummaryHidden);
+        if (toggleBtn) toggleBtn.textContent = isHidden ? 'Mostrar resumo' : 'Ocultar resumo';
+        if (!strip) return;
+        strip.classList.toggle('hidden', isHidden);
+        if (isHidden) return;
+
+        const pool = getAllQuotes();
+        const now = Date.now();
+        let dueCount = 0;
+        let hitsCount = 0;
+        let lapsesCount = 0;
+        pool.forEach(function (item) {
+          const st = item.quote && item.quote.reviewStats;
+          if (!st || !st.nextReviewAt || Number(st.nextReviewAt) <= now) dueCount++;
+          if (st) {
+            hitsCount += Number(st.hits) || 0;
+            lapsesCount += Number(st.lapses) || 0;
+          }
+        });
+
+        strip.innerHTML =
+          '<div class="review-stat-card"><div class="review-stat-num">' + pool.length + '</div><div class="review-stat-label">Citações</div></div>' +
+          '<div class="review-stat-card"><div class="review-stat-num">' + dueCount + '</div><div class="review-stat-label">Para revisar</div></div>' +
+          '<div class="review-stat-card"><div class="review-stat-num">' + hitsCount + '</div><div class="review-stat-label">Acertos</div></div>' +
+          '<div class="review-stat-card"><div class="review-stat-num">' + lapsesCount + '</div><div class="review-stat-label">Erros</div></div>';
+      }
+
       const FSRS_MAX_DAYS = 84;
 
       function computeFsrsNext(quote, result) {
@@ -3270,7 +3448,6 @@
           });
         }
 
-        // Acertei (crescimento estilo FSRS com teto máximo de 84 dias)
         difficulty = Math.max(1, Number((difficulty - 0.35).toFixed(2)));
         let nextInterval;
         if (!stability || Number(st.reps) === 0) {
@@ -3307,6 +3484,7 @@
       function renderFlashcard() {
         const box = $('flashcard-box');
         if (!box) return;
+        renderReviewSummary();
         updateReviewGradeButtons();
         if (!activeFlashcard) { box.innerHTML = '<p class="flashcard-quote" style="font-style:normal;margin:auto;">Nenhuma citação cadastrada.</p>'; return; }
         box.innerHTML = '<p class="flashcard-quote">“' + esc(activeFlashcard.quote.text) + '”</p><div class="flashcard-source">' + (flashcardRevealed ? '<div class="flashcard-book">' + esc(activeFlashcard.book.title) + '</div><div class="flashcard-author">' + esc(activeFlashcard.book.author) + '</div>' : '<span style="font-size:0.82rem;color:var(--text-muted);">Clique em revelar</span>') + '</div>';
@@ -3701,7 +3879,10 @@
           if (n && !genres.includes(n)) { genres.push(n); $('new-genre-input').value = ''; saveGenres(); renderGenres(); renderManageGenresList(); }
         });
 
-        $('form-status').addEventListener('change', function () { $('form-pages-read-group').classList.toggle('hidden', this.value !== 'abandonado'); });
+        $('form-status').addEventListener('change', function () {
+          $('form-pages-read-group').classList.toggle('hidden', this.value !== 'abandonado');
+          updateReadYearFieldState();
+        });
         $('form-reread-count').addEventListener('input', function () { renderRereadYearInputs(this.value, null); });
         $('form-cover-url').addEventListener('input', function () { formCoverData = this.value.trim(); $('form-cover-preview').innerHTML = formCoverData ? '<img src="' + esc(formCoverData) + '" alt="Prévia" />' : 'Sem capa'; });
         $('clear-cover-btn').addEventListener('click', function () { formCoverData = ''; $('form-cover-url').value = ''; $('form-cover-preview').innerHTML = 'Sem capa'; });
@@ -3727,6 +3908,13 @@
         $('quote-view-open-book-btn').addEventListener('click', function () { if (quoteViewBookId) openDetailModal(quoteViewBookId); });
 
         $('open-review-catalog-btn').addEventListener('click', function () { renderReviewCatalog(); openModal('review-catalog-modal'); });
+        if ($('toggle-review-summary-btn')) {
+          $('toggle-review-summary-btn').addEventListener('click', function () {
+            prefs.reviewSummaryHidden = !prefs.reviewSummaryHidden;
+            savePrefs();
+            renderReviewSummary();
+          });
+        }
         if ($('open-review-config-btn')) {
           $('open-review-config-btn').addEventListener('click', function () {
             if ($('review-wrong-days-input')) $('review-wrong-days-input').value = Math.max(1, Number(prefs.reviewWrongDays) || 7);
