@@ -1122,6 +1122,7 @@
         <div class="review-top-bar">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" id="open-review-catalog-btn">Ver catálogo</button>
+            <button type="button" class="btn btn-sm" id="open-review-config-btn">Intervalos</button>
             <button type="button" class="btn btn-sm" id="shuffle-flashcards-btn">Misturar</button>
           </div>
           <button type="button" class="btn btn-sm" id="toggle-review-summary-btn">Ocultar resumo</button>
@@ -1480,7 +1481,7 @@
                   <span>Favoritar citação</span>
                 </label>
               </div>
-              <button type="submit" class="btn btn-sm btn-primary">Adicionar citação</button>
+              <button type="submit" class="btn btn-primary btn-sm">Adicionar citação</button>
             </div>
           </form>
         </div>
@@ -1488,26 +1489,34 @@
     </div>
   </div>
 
-  <!-- Modal: Scanner de Código de Barras (ISBN) -->
-  <div class="modal-backdrop" id="barcode-scanner-modal" data-close-modal="barcode-scanner-modal">
+  <!-- Modal: Configurar Intervalos de Revisão -->
+  <div class="modal-backdrop" id="review-config-modal" data-close-modal="review-config-modal">
     <div class="modal-panel narrow">
       <div class="modal-header">
-        <h2>Escanear ISBN</h2>
-        <button type="button" class="btn btn-icon" id="close-scanner-btn" aria-label="Fechar câmera">✕</button>
+        <h2>Intervalos de revisão</h2>
+        <button type="button" class="btn btn-icon" data-close-btn="review-config-modal">✕</button>
       </div>
-      <div class="modal-body">
-        <div class="scanner-viewport" id="scanner-viewport">
-          <video id="scanner-video" autoplay playsinline muted></video>
-          <div class="scanner-guide" id="scanner-guide"></div>
+      <form id="review-config-form">
+        <div class="modal-body">
+          <p style="margin:0 0 14px; font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
+            Defina em quantos dias a citação deve voltar para revisão ao marcar <strong>Errei</strong> ou <strong>Acertei</strong>.
+          </p>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="review-wrong-days-input">Se errar (dias)</label>
+              <input type="number" id="review-wrong-days-input" class="form-control" min="1" max="365" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="review-right-days-input">Se acertar (dias)</label>
+              <input type="number" id="review-right-days-input" class="form-control" min="1" max="365" required />
+            </div>
+          </div>
         </div>
-        <div id="scanner-reader" class="hidden" style="width:100%; border-radius:var(--radius-sm); overflow:hidden;"></div>
-        <p id="scanner-status" style="margin:10px 0 0; font-size:0.82rem; color:var(--text-muted); text-align:center;">
-          Aponte a câmera para o código de barras do livro.
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" id="cancel-scanner-btn">Cancelar</button>
-      </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-btn="review-config-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar intervalos</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1703,7 +1712,9 @@
         gdriveClientId: '',
         gbooksApiKey: '',
         lastGDriveBackupAt: 0,
-        hasUnsavedChanges: false
+        hasUnsavedChanges: false,
+        reviewWrongDays: 7,
+        reviewRightDays: 14
       };
 
       let currentShelf = 'todos';
@@ -3141,7 +3152,7 @@
         }).join('');
         list.querySelectorAll('[data-q-fav]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            const qObj = b.quotes.find(function (x) { return x.id === btn.dataset.qFav; });
+            const qObj = quotes.find(function (x) { return x.id === btn.dataset.qFav; });
             if (!qObj) return;
             qObj.favorite = !qObj.favorite;
             saveBooks();
@@ -3150,28 +3161,130 @@
         });
         list.querySelectorAll('[data-q-del]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            b.quotes = b.quotes.filter(function (x) { return x.id !== btn.dataset.qDel; });
-            saveBooks(); renderDetailQuotes(b);
+            b.quotes = quotes.filter(function (x) { return x.id !== btn.dataset.qDel; });
+            saveBooks();
+            renderDetailQuotes(b);
+            toast('Citação excluída.');
           });
         });
       }
 
       function getAllQuotes() {
         const out = [];
-        books.forEach(function (b) { (b.quotes || []).forEach(function (q) { out.push({ book: b, quote: q, stats: q.reviewStats || {} }); }); });
+        books.forEach(function (b) {
+          if (!Array.isArray(b.quotes)) return;
+          b.quotes.forEach(function (q) {
+            if (q && q.text) out.push({ book: b, quote: q });
+          });
+        });
         return out;
       }
 
       function nextFlashcard() {
         const pool = getAllQuotes();
-        activeFlashcard = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+        if (!pool.length) {
+          activeFlashcard = null;
+          flashcardRevealed = false;
+          renderFlashcard();
+          return;
+        }
+        const now = Date.now();
+        const due = pool.filter(function (item) {
+          const st = item.quote.reviewStats;
+          return !st || !st.nextReviewAt || Number(st.nextReviewAt) <= now;
+        });
+        const source = due.length ? due : pool;
+        const candidates = source.length > 1 && activeFlashcard
+          ? source.filter(function (item) { return item.quote.id !== activeFlashcard.quote.id; })
+          : source;
+        activeFlashcard = candidates[Math.floor(Math.random() * candidates.length)] || source[0];
         flashcardRevealed = false;
         renderFlashcard();
+      }
+
+      function updateReviewGradeButtons() {
+        const wrongDays = Math.max(1, Number(prefs.reviewWrongDays) || 7);
+        const rightDays = Math.max(1, Math.min(84, Number(prefs.reviewRightDays) || 14));
+        const previewRight = activeFlashcard && activeFlashcard.quote
+          ? computeFsrsNext(activeFlashcard.quote, 'right').intervalDays
+          : rightDays;
+        if ($('grade-wrong-btn')) $('grade-wrong-btn').textContent = 'Errei (' + wrongDays + 'd)';
+        if ($('grade-right-btn')) $('grade-right-btn').textContent = 'Acertei (' + previewRight + 'd)';
+      }
+
+      const FSRS_MAX_DAYS = 84;
+
+      function computeFsrsNext(quote, result) {
+        const wrongDays = Math.max(1, Math.min(FSRS_MAX_DAYS, Number(prefs.reviewWrongDays) || 7));
+        const baseRightDays = Math.max(1, Math.min(FSRS_MAX_DAYS, Number(prefs.reviewRightDays) || 14));
+        const st = Object.assign({
+          reps: 0,
+          intervalDays: 0,
+          lapses: 0,
+          hits: 0,
+          stability: 0,
+          difficulty: 5,
+          lastResult: null,
+          nextReviewAt: 0
+        }, quote && quote.reviewStats || {});
+
+        let difficulty = Number(st.difficulty);
+        if (!Number.isFinite(difficulty) || difficulty < 1 || difficulty > 10) difficulty = 5;
+        let stability = Number(st.stability) || Number(st.intervalDays) || 0;
+
+        if (result === 'wrong') {
+          difficulty = Math.min(10, Number((difficulty + 0.8).toFixed(2)));
+          stability = Math.max(wrongDays, Math.round(Math.max(1, stability * 0.35)));
+          const intervalDays = Math.min(FSRS_MAX_DAYS, wrongDays);
+          return Object.assign({}, st, {
+            reps: 0,
+            lapses: (Number(st.lapses) || 0) + 1,
+            difficulty: difficulty,
+            stability: Math.min(FSRS_MAX_DAYS, stability),
+            intervalDays: intervalDays,
+            lastResult: 'wrong',
+            nextReviewAt: Date.now() + intervalDays * DAY_MS
+          });
+        }
+
+        // Acertei (crescimento estilo FSRS com teto máximo de 84 dias)
+        difficulty = Math.max(1, Number((difficulty - 0.35).toFixed(2)));
+        let nextInterval;
+        if (!stability || Number(st.reps) === 0) {
+          nextInterval = baseRightDays;
+        } else {
+          const factor = 1.45 + (10 - difficulty) * 0.14;
+          nextInterval = Math.round(Math.max(stability + 1, stability * factor));
+        }
+        nextInterval = Math.max(baseRightDays, Math.min(FSRS_MAX_DAYS, nextInterval));
+
+        return Object.assign({}, st, {
+          reps: (Number(st.reps) || 0) + 1,
+          hits: (Number(st.hits) || 0) + 1,
+          difficulty: difficulty,
+          stability: nextInterval,
+          intervalDays: nextInterval,
+          lastResult: 'right',
+          nextReviewAt: Date.now() + nextInterval * DAY_MS
+        });
+      }
+
+      function gradeFlashcard(result) {
+        if (!activeFlashcard || !activeFlashcard.quote) { nextFlashcard(); return; }
+        const q = activeFlashcard.quote;
+        const nextStats = computeFsrsNext(q, result);
+        q.reviewStats = nextStats;
+        saveBooks();
+        toast(result === 'right'
+          ? 'FSRS: próxima revisão em ' + nextStats.intervalDays + ' dia(s).'
+          : 'FSRS: revisão reiniciada para ' + nextStats.intervalDays + ' dia(s).');
+        nextFlashcard();
       }
 
       function renderFlashcard() {
         const box = $('flashcard-box');
         if (!box) return;
+        updateReviewGradeButtons();
         if (!activeFlashcard) { box.innerHTML = '<p class="flashcard-quote" style="font-style:normal;margin:auto;">Nenhuma citação cadastrada.</p>'; return; }
         box.innerHTML = '<p class="flashcard-quote">“' + esc(activeFlashcard.quote.text) + '”</p><div class="flashcard-source">' + (flashcardRevealed ? '<div class="flashcard-book">' + esc(activeFlashcard.book.title) + '</div><div class="flashcard-author">' + esc(activeFlashcard.book.author) + '</div>' : '<span style="font-size:0.82rem;color:var(--text-muted);">Clique em revelar</span>') + '</div>';
         $('reveal-btn').classList.toggle('hidden', flashcardRevealed);
@@ -3591,10 +3704,30 @@
         $('quote-view-open-book-btn').addEventListener('click', function () { if (quoteViewBookId) openDetailModal(quoteViewBookId); });
 
         $('open-review-catalog-btn').addEventListener('click', function () { renderReviewCatalog(); openModal('review-catalog-modal'); });
+        if ($('open-review-config-btn')) {
+          $('open-review-config-btn').addEventListener('click', function () {
+            if ($('review-wrong-days-input')) $('review-wrong-days-input').value = Math.max(1, Number(prefs.reviewWrongDays) || 7);
+            if ($('review-right-days-input')) $('review-right-days-input').value = Math.max(1, Number(prefs.reviewRightDays) || 14);
+            openModal('review-config-modal');
+          });
+        }
+        if ($('review-config-form')) {
+          $('review-config-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const w = Math.max(1, Math.min(FSRS_MAX_DAYS, Number($('review-wrong-days-input').value) || 7));
+            const r = Math.max(1, Math.min(FSRS_MAX_DAYS, Number($('review-right-days-input').value) || 14));
+            prefs.reviewWrongDays = w;
+            prefs.reviewRightDays = r;
+            savePrefs();
+            updateReviewGradeButtons();
+            closeModal('review-config-modal');
+            toast('Intervalos salvos: Errei (' + w + 'd) · Acertei inicial (' + r + 'd, máx. 84d).');
+          });
+        }
         $('shuffle-flashcards-btn').addEventListener('click', nextFlashcard);
         $('reveal-btn').addEventListener('click', function () { flashcardRevealed = true; renderFlashcard(); });
-        $('grade-wrong-btn').addEventListener('click', nextFlashcard);
-        $('grade-right-btn').addEventListener('click', nextFlashcard);
+        $('grade-wrong-btn').addEventListener('click', function () { gradeFlashcard('wrong'); });
+        $('grade-right-btn').addEventListener('click', function () { gradeFlashcard('right'); });
         $('skip-flashcard-btn').addEventListener('click', nextFlashcard);
 
         // Travessão automático: "-- " -> "— "
