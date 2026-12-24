@@ -729,19 +729,64 @@
       color: var(--text);
     }
     @media (max-width: 640px) {
-      .toolbar { gap: 8px; }
-      .toolbar-left, .toolbar-right {
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .toolbar-left,
+      .toolbar-right {
+        display: contents;
+      }
+      /* Linha 1: Busca */
+      .toolbar .search-box {
+        order: 1;
         flex: 1 1 100%;
+        max-width: 100%;
+      }
+      /* Linha 2: Gênero, Ordem e Diagramação */
+      .toolbar .genre-multi-wrap {
+        order: 2;
+        flex: 1 1 0;
         min-width: 0;
-        justify-content: flex-start;
       }
-      .search-box { max-width: 100%; flex: 1 1 100%; }
-      .books-grid.cols-3,
-      .books-grid.cols-4,
-      .books-grid.cols-5,
-      .books-grid.cols-6 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .toolbar .genre-multi-btn {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        padding: 0 8px;
       }
+      .toolbar .genre-multi-btn > span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .toolbar .toolbar-right .select-chevron-wrap {
+        order: 2;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .toolbar .toolbar-right .toolbar-select {
+        width: 100%;
+        font-size: 0.78rem;
+        padding: 0 22px 0 8px;
+      }
+      /* Linha 3: Paginação centralizada */
+      .toolbar .pagination-top {
+        order: 3;
+        flex: 1 1 100%;
+        justify-content: center;
+        margin-top: 2px;
+      }
+      /* Permite que o seletor "X por linha" funcione também no celular */
+      .books-grid {
+        gap: 16px 10px;
+      }
+      .books-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .books-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .books-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .books-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .retro-chart-card { padding: 14px 12px; }
       .flashcard { padding: 28px 18px; }
     }
@@ -1882,23 +1927,35 @@
         client.requestAccessToken({ prompt: gdriveAccessToken ? '' : 'consent' });
       }
       async function findGDriveBackupFile() {
-        const q = encodeURIComponent("name = '" + GDRIVE_FILE_NAME + "' and trashed = false");
-        const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name,modifiedTime)', {
+        const q = "name = '" + GDRIVE_FILE_NAME + "' and trashed = false";
+        const url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) + '&fields=files(id,name,modifiedTime)&pageSize=1';
+        const res = await fetch(url, {
           headers: { Authorization: 'Bearer ' + gdriveAccessToken }
         });
-        if (!res.ok) throw new Error('Falha ao consultar arquivos no Google Drive.');
+        if (!res.ok) throw new Error('Erro ao buscar arquivo no Google Drive.');
         const data = await res.json();
-        return (data.files && data.files[0]) || null;
+        return data && Array.isArray(data.files) && data.files.length ? data.files[0] : null;
       }
-      async function saveToGoogleDrive() {
+      async function saveToGoogleDrive(forceOverwrite) {
         if (!gdriveAccessToken || gdriveExpiresAt <= Date.now()) {
-          requestGDriveToken(function () { saveToGoogleDrive(); });
+          requestGDriveToken(function () { saveToGoogleDrive(forceOverwrite); });
           return;
         }
         try {
-          if (!gdriveFileId) {
-            const existing = await findGDriveBackupFile();
-            if (existing) gdriveFileId = existing.id;
+          const existing = await findGDriveBackupFile();
+          if (existing) {
+            gdriveFileId = existing.id;
+            const remoteTime = existing.modifiedTime ? Date.parse(existing.modifiedTime) : 0;
+            const localTime = Number(prefs.lastGDriveBackupAt) || 0;
+            if (!forceOverwrite && remoteTime && remoteTime > localTime + 5000) {
+              const remoteLabel = new Date(remoteTime).toLocaleString('pt-BR');
+              askConfirm(
+                'Versão mais recente no Drive',
+                'Existe um backup mais recente no Google Drive (salvo em ' + remoteLabel + '). Deseja sobrescrever com os dados deste dispositivo mesmo assim? Se preferir manter o save do outro dispositivo, clique em Cancelar e use "Carregar do Google Drive".',
+                function () { saveToGoogleDrive(true); }
+              );
+              return;
+            }
           }
           const payload = JSON.stringify(buildBackupPayload(), null, 2);
           const metadata = { name: GDRIVE_FILE_NAME, mimeType: 'application/json' };
@@ -1958,8 +2015,10 @@
             prefs = Object.assign({}, prefs, data.prefs, { hasUnsavedChanges: false });
             if (prefs.gdriveClientId) localStorage.setItem('biblioteca_gdrive_client_id_v1', prefs.gdriveClientId);
             if (prefs.gbooksApiKey) localStorage.setItem('biblioteca_gbooks_api_key_v1', prefs.gbooksApiKey);
-            savePrefs();
           }
+          const remoteTime = existing.modifiedTime ? Date.parse(existing.modifiedTime) : 0;
+          prefs.lastGDriveBackupAt = Math.max(Date.now(), remoteTime);
+          savePrefs();
           try { localStorage.setItem(STORE_BOOKS, JSON.stringify(books)); } catch (e) {}
           try { localStorage.setItem(STORE_GENRES, JSON.stringify(genres)); } catch (e) {}
           saveGDriveSession();
@@ -2049,40 +2108,63 @@
         ]);
         if (seq !== isbnLookupSeq) return;
 
+        function cleanPublisher(p) {
+          return String(p || '')
+            .replace(/\b(S\.?A\.?|Ltda\.?|Editora\s+S\.?A\.?)\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/[,;:\-]+$/, '')
+            .trim();
+        }
+
+        const brData = results[0].status === 'fulfilled' && results[0].value ? results[0].value : null;
+        const olData = results[1].status === 'fulfilled' && results[1].value ? (results[1].value['ISBN:' + isbn] || null) : null;
+        const gbItem = results[2].status === 'fulfilled' && results[2].value && Array.isArray(results[2].value.items) && results[2].value.items[0] ? results[2].value.items[0].volumeInfo || null : null;
+
         let title = '', author = '', publisher = '', year = '', pages = 0, cover = '';
+        const pageCandidates = [];
+        const sourcesUsed = [];
 
-        if (results[0].status === 'fulfilled' && results[0].value) {
-          const d = results[0].value;
-          title = d.title || title;
-          author = Array.isArray(d.authors) ? d.authors.join(', ') : (d.author || author);
-          publisher = d.publisher || publisher;
-          year = d.year ? String(d.year) : year;
-          pages = Number(d.page_count) || pages;
-          cover = d.cover_url || cover;
+        if (brData) {
+          sourcesUsed.push('BrasilAPI');
+          title = brData.title || '';
+          author = Array.isArray(brData.authors) ? brData.authors.join(', ') : (brData.author || '');
+          publisher = cleanPublisher(brData.publisher);
+          year = brData.year ? String(brData.year) : '';
+          if (Number(brData.page_count) > 0) pageCandidates.push(Number(brData.page_count));
+          cover = brData.cover_url || '';
         }
 
-        if (results[1].status === 'fulfilled' && results[1].value) {
-          const entry = results[1].value['ISBN:' + isbn];
-          if (entry) {
-            title = title || entry.title || '';
-            if (!author && Array.isArray(entry.authors)) author = entry.authors.map(function (a) { return a.name; }).filter(Boolean).join(', ');
-            if (!publisher && Array.isArray(entry.publishers) && entry.publishers[0]) publisher = entry.publishers[0].name || '';
-            if (!year && entry.publish_date) year = String(entry.publish_date).slice(0, 4);
-            pages = pages || Number(entry.number_of_pages) || 0;
-            if (!cover && entry.cover) cover = entry.cover.large || entry.cover.medium || entry.cover.small || '';
+        if (olData) {
+          sourcesUsed.push('OpenLibrary');
+          title = title || olData.title || '';
+          if (!author && Array.isArray(olData.authors)) author = olData.authors.map(function (a) { return a.name; }).filter(Boolean).join(', ');
+          if (!publisher && Array.isArray(olData.publishers) && olData.publishers[0]) {
+            publisher = cleanPublisher(olData.publishers[0].name);
           }
+          if (!year && olData.publish_date) {
+            const ym = String(olData.publish_date).match(/\d{4}/);
+            if (ym) year = ym[0];
+          }
+          if (Number(olData.number_of_pages) > 0) pageCandidates.push(Number(olData.number_of_pages));
+          if (!cover && olData.cover) cover = olData.cover.large || olData.cover.medium || olData.cover.small || '';
         }
 
-        if (results[2].status === 'fulfilled' && results[2].value && Array.isArray(results[2].value.items) && results[2].value.items[0]) {
-          const v = results[2].value.items[0].volumeInfo || {};
-          title = title || v.title || '';
-          if (!author && Array.isArray(v.authors)) author = v.authors.join(', ');
-          publisher = publisher || v.publisher || '';
-          if (!year && v.publishedDate) year = String(v.publishedDate).slice(0, 4);
-          pages = pages || Number(v.pageCount) || 0;
-          const img = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+        if (gbItem) {
+          sourcesUsed.push('Google Books');
+          title = title || gbItem.title || '';
+          if (!author && Array.isArray(gbItem.authors)) author = gbItem.authors.join(', ');
+          if (!publisher && gbItem.publisher) publisher = cleanPublisher(gbItem.publisher);
+          if (!year && gbItem.publishedDate) {
+            const ym = String(gbItem.publishedDate).match(/\d{4}/);
+            if (ym) year = ym[0];
+          }
+          if (Number(gbItem.pageCount) > 0) pageCandidates.push(Number(gbItem.pageCount));
+          const img = gbItem.imageLinks && (gbItem.imageLinks.thumbnail || gbItem.imageLinks.smallThumbnail);
           if (!cover && img) cover = img.replace(/^http:\/\//, 'https://');
         }
+
+        // Usa a maior contagem de páginas válida entre as 3 fontes para evitar números incompletos/zero
+        if (pageCandidates.length) pages = Math.max.apply(null, pageCandidates);
 
         if (!title && !author) {
           if (msgEl) {
@@ -2103,7 +2185,7 @@
           if ($('form-cover-preview')) $('form-cover-preview').innerHTML = '<img src="' + esc(cover) + '" alt="Prévia" />';
         }
         if (msgEl) {
-          msgEl.textContent = 'Dados preenchidos com sucesso.';
+          msgEl.textContent = 'Preenchido com: ' + (sourcesUsed.join(' + ') || 'ISBN') + (pages ? ' · ' + pages + ' pág.' : '') + (cover ? ' · com capa' : ' · sem capa');
           msgEl.className = 'isbn-msg is-ok';
         }
       }
@@ -2723,7 +2805,7 @@
         el.innerHTML =
           '<h2 class="section-heading">Autores</h2>' +
           '<div class="search-box" style="max-width:300px; flex:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="author-search-input" class="search-input" placeholder="Buscar autor ou livro..." value="' + esc(authorSearchQuery) + '" /></div>' +
-          '<div class="alpha-bar"><button type="button" class="alpha-btn ' + (!authorLetterFilter ? 'active' : '') + '" data-alpha="">Todas</button>' +
+          '<div class="alpha-bar"><button type="button" class="alpha-btn ' + (!authorLetterFilter ? 'active' : '') + '" data-alpha="">Todos</button>' +
           letters.map(function (lt) { return '<button type="button" class="alpha-btn ' + (authorLetterFilter === lt ? 'active' : '') + '" data-alpha="' + esc(lt) + '">' + esc(lt) + '</button>'; }).join('') + '</div>' +
           filtered.map(function (g) {
             return '<div class="author-group-card"><div class="author-group-head"><h3 class="author-group-title">' + esc(g.author) + '</h3></div><div class="author-books-list">' +
@@ -3020,7 +3102,7 @@
         $('detail-title').textContent = b.title;
         $('detail-author').textContent = b.author;
         const pub = [];
-        if (b.firstPublishedYear) pub.push('1ª pub.: ' + formatYearDisplay(b.firstPublishedYear));
+        if (b.firstPublishedYear) pub.push('1ª pub: ' + formatYearDisplay(b.firstPublishedYear));
         if (b.year) pub.push('Edição: ' + formatYearDisplay(b.year));
         $('detail-pages-info').textContent = [b.pages ? b.pages + ' páginas' : '', b.publisher || '', pub.join(' · ')].filter(Boolean).join(' · ');
         $('detail-fav-btn').innerHTML = heartIconSVG(Boolean(b.favorite), 14) + ' ' + (b.favorite ? 'Favorito' : 'Favoritar');
@@ -3034,8 +3116,17 @@
         const quotes = Array.isArray(b.quotes) ? b.quotes : [];
         if (!quotes.length) { list.innerHTML = '<p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Nenhuma citação salva.</p>'; return; }
         list.innerHTML = quotes.map(function (q) {
-          return '<div class="quote-card"><p class="quote-card-text">“' + esc(q.text) + '”</p><div class="quote-card-foot"><span>' + (q.page ? 'Pág. ' + esc(q.page) : '') + '</span><button type="button" class="link-btn danger" data-q-del="' + esc(q.id) + '">Excluir</button></div></div>';
+          return '<div class="quote-card"><p class="quote-card-text">“' + esc(q.text) + '”</p><div class="quote-card-foot"><span>' + (q.page ? 'Pág. ' + esc(q.page) : '') + '</span><div style="display:flex;align-items:center;gap:8px;"><button type="button" class="heart-btn ' + (q.favorite ? 'is-fav' : '') + '" data-q-fav="' + esc(q.id) + '" aria-label="Favoritar citação" title="' + (q.favorite ? 'Remover dos favoritos' : 'Favoritar citação') + '">' + heartIconSVG(Boolean(q.favorite), 15) + '</button><button type="button" class="link-btn danger" data-q-del="' + esc(q.id) + '">Excluir</button></div></div></div>';
         }).join('');
+        list.querySelectorAll('[data-q-fav]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const qObj = b.quotes.find(function (x) { return x.id === btn.dataset.qFav; });
+            if (!qObj) return;
+            qObj.favorite = !qObj.favorite;
+            saveBooks();
+            renderDetailQuotes(b);
+          });
+        });
         list.querySelectorAll('[data-q-del]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             b.quotes = b.quotes.filter(function (x) { return x.id !== btn.dataset.qDel; });
@@ -3070,6 +3161,7 @@
         const el = $('review-catalog');
         if (!el) return;
         const pool = getAllQuotes();
+        const favCount = pool.filter(function (item) { return Boolean(item.quote.favorite); }).length;
         const q = reviewCatalogSearch.trim().toLowerCase();
         const filtered = pool.filter(function (item) {
           if (reviewCatalogFavOnly && !item.quote.favorite) return false;
@@ -3098,6 +3190,10 @@
 
         el.innerHTML =
           '<div class="review-catalog-head"><h3 class="review-catalog-title">Citações (' + filtered.length + ')</h3></div>' +
+          '<div class="catalog-fav-tabs">' +
+            '<button type="button" class="catalog-fav-tab ' + (!reviewCatalogFavOnly ? 'active' : '') + '" id="catalog-tab-all">Todas (' + pool.length + ')</button>' +
+            '<button type="button" class="catalog-fav-tab ' + (reviewCatalogFavOnly ? 'active' : '') + '" id="catalog-tab-fav">' + heartIconSVG(true, 13) + ' Favoritas (' + favCount + ')</button>' +
+          '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">' +
             '<input type="search" id="review-catalog-search" class="form-control" style="flex:1 1 200px;" placeholder="Buscar trecho, livro ou autor..." value="' + esc(reviewCatalogSearch) + '" />' +
             '<select id="review-catalog-sort-select" class="toolbar-select">' +
@@ -3111,16 +3207,30 @@
             '</select>' +
           '</div>' +
           (pagHTML ? '<nav class="pagination-bar pagination-top" style="margin-bottom:12px;">' + pagHTML + '</nav>' : '') +
-          pageItems.map(function (item) {
-            return '<div class="review-quote-item"><p class="review-quote-text">“' + esc(item.quote.text) + '”</p><div class="review-quote-meta"><span><strong>' + esc(item.book.title) + '</strong> · ' + esc(item.book.author) + '</span><button type="button" class="link-btn" data-open-quote-b="' + esc(item.book.id) + '" data-open-quote-q="' + esc(item.quote.id) + '">Abrir</button></div></div>';
-          }).join('') +
+          (pageItems.length ? pageItems.map(function (item) {
+            return '<div class="review-quote-item"><p class="review-quote-text">“' + esc(item.quote.text) + '”</p><div class="review-quote-meta"><span><strong>' + esc(item.book.title) + '</strong> · ' + esc(item.book.author) + '</span><div style="display:flex;align-items:center;gap:8px;"><button type="button" class="heart-btn ' + (item.quote.favorite ? 'is-fav' : '') + '" data-cat-fav-b="' + esc(item.book.id) + '" data-cat-fav-q="' + esc(item.quote.id) + '" aria-label="Favoritar citação">' + heartIconSVG(Boolean(item.quote.favorite), 15) + '</button><button type="button" class="link-btn" data-open-quote-b="' + esc(item.book.id) + '" data-open-quote-q="' + esc(item.quote.id) + '">Abrir</button></div></div></div>';
+          }).join('') : '<p style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:20px 0;">Nenhuma citação encontrada.</p>') +
           (pagHTML ? '<nav class="pagination-bar">' + pagHTML + '</nav>' : '');
 
+        const tabAll = $('catalog-tab-all');
+        if (tabAll) tabAll.addEventListener('click', function () { reviewCatalogFavOnly = false; reviewCatalogPage = 1; renderReviewCatalog(); });
+        const tabFav = $('catalog-tab-fav');
+        if (tabFav) tabFav.addEventListener('click', function () { reviewCatalogFavOnly = true; reviewCatalogPage = 1; renderReviewCatalog(); });
         const sEl = $('review-catalog-search');
         if (sEl) sEl.addEventListener('input', function () { const p = sEl.selectionStart; reviewCatalogSearch = sEl.value; reviewCatalogPage = 1; renderReviewCatalog(); const r = $('review-catalog-search'); if (r) { r.focus(); r.setSelectionRange(p, p); } });
         const sortEl = $('review-catalog-sort-select');
         if (sortEl) sortEl.addEventListener('change', function () { reviewCatalogSortBy = sortEl.value; reviewCatalogPage = 1; renderReviewCatalog(); });
         el.querySelectorAll('[data-cat-page]').forEach(function (btn) { btn.addEventListener('click', function () { reviewCatalogPage = Number(btn.dataset.catPage); renderReviewCatalog(); }); });
+        el.querySelectorAll('[data-cat-fav-q]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const bk = books.find(function (x) { return x.id === btn.dataset.catFavB; });
+            const qObj = bk && (bk.quotes || []).find(function (x) { return x.id === btn.dataset.catFavQ; });
+            if (!qObj) return;
+            qObj.favorite = !qObj.favorite;
+            saveBooks();
+            renderReviewCatalog();
+          });
+        });
         el.querySelectorAll('[data-open-quote-q]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const bk = books.find(function (x) { return x.id === btn.dataset.openQuoteB; });
